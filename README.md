@@ -24,10 +24,10 @@ Speech AI is strong in English and weak in languages with little online data. On
 | **Omnilingual ASR (shipped)** | **32.0%** word error rate | Same test set, no extra training |
 | ... on speakers it had never heard | 27.7% | Project's own recordings |
 | ... on women's voices | 32.8% | |
-| Speech vs Google Translate's Yorùbá voice input | 43.2% vs 49.2% word error (tone marks counted); 25.8% vs 32.9% (ignored) | **Small, rough test:** 10 clips, one proverb, one try each. Not proof of being better in general. |
+| Speech vs Google Translate's Yorùbá voice input | 52.0% vs 56.9% word error (tone marks counted); 25.8% vs 32.9% (ignored) | **Small, rough test:** 10 clips, one proverb, one try each. Not proof of being better in general. |
 | Translation vs Google Translate | Google is better: 89 vs 68 of 100 sentences judged fine | One blind reader, 100 sentences. The app says so. |
 
-I publish every result, including the ones where Google is ahead. A native-speaker check of the launch version is in progress.
+I publish every result, including the ones where Google is ahead. Every number, with its sample size, method and source: [`EVALUATION.md`](EVALUATION.md). A native-speaker check of the launch version is in progress.
 
 ## How it's built
 

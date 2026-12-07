@@ -57,3 +57,7 @@ about a person.
 
 The unredacted originals are kept in the private working copy and are not
 published anywhere.
+
+## Corrections
+
+- Correction (Dec 7, 2026): the tone-marks-counted figures were first published as 43.2% (ours) vs 49.2% (Google). A scoring bug treated tone marks on ẹ/ọ/ṣ as punctuation, so tone-marked words were split and those tones were not compared. Fixed and re-scored: 52.0% vs 56.9%. The tone-ignored figures (25.8% vs 32.9%) did not change, and neither did the direction of the result. The numbers in `whitepaper.html` were updated in place; nothing else in it was changed.
