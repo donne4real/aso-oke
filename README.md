@@ -56,7 +56,7 @@ python -m pytest app-tests -q
 
 ## Privacy
 
-Speech and text are not saved. Uploaded audio is deleted after each request. A small anonymous usage counter records a hashed browser ID, the hour and which tool was used, so I can tell whether the tool is used at all.
+Typed text is not saved. Audio is kept in a temporary file only long enough to transcribe it, then deleted automatically, usually within 15 minutes. A small anonymous usage counter records a hashed browser ID, the hour and which tool was used, so I can tell whether the tool is used at all.
 
 ## Licences
 
