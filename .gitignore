@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Editors and tools
+.claude/
+.mimocode/
+.vscode/
+.idea/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Private project material: never publish
+*_PRIVATE*
+*PRIVATE*.csv
+validator-form/
+Validator_images/
+yoruba-review/
+usage-count/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.xlsx
+*.pdf
