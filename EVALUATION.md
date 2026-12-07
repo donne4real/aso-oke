@@ -41,7 +41,7 @@ All on the project's own **100-sentence test set** (40 Yorùbá→English, 60 En
 
 | Number | What it is | Date | Source |
 |---|---|---|---|
-| chrF **41.6** (NLLB) vs 28.0 (MADLAD-400) vs 27.8 (MADLAD + this project's LoRA adapter) | Mean of both directions; why NLLB was chosen | Nov 16, 2026 | `MODEL-CARD-TRANSLATION.md` |
+| chrF **41.6** (NLLB) vs 28.0 (MADLAD-400) vs 27.8 (MADLAD + this project's LoRA adapter) | Mean of both directions; why NLLB was chosen. **Tone marks ignored, NFC** (NLLB en→yo 46.7, yo→en 36.4; with tone marks counted, NLLB en→yo is 41.4) | Nov 16, 2026 | `MODEL-CARD-TRANSLATION.md` |
 | **75 of 100** judged fine (NLLB) vs 27 (MADLAD) | Blind read, outputs shuffled and unlabelled | Nov 16, 2026 | same |
 | Google **89** vs NLLB **68** of 100 judged fine | Second blind read. Yorùbá→English: Google 35/40, NLLB 18/40. English→Yorùbá: Google 54/60, NLLB 50/60 | Nov 19, 2026 | `day57-test-set/` blind-read files |
 | chrF Yorùbá→English: Google 44.5, NLLB 36.4 | tone marks counted | Nov 19, 2026 | `MODEL-CARD-TRANSLATION.md` |
