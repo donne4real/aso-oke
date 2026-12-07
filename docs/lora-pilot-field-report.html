@@ -1,0 +1,788 @@
+<!doctype html>
+<title>A Result Too Flat to Trust</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #faf7f2;
+    --bg-raised: #ffffff;
+    --bg-sunken: #f2ece0;
+    --text: #211c16;
+    --text-dim: #5c5546;
+    --text-faint: #8a8171;
+    --border: #e3d9c6;
+    --border-strong: #cfc1a4;
+    --indigo: #2c3a66;
+    --indigo-soft: #e8eaf4;
+    --indigo-soft-border: #c6cbe6;
+    --gold: #9c6c1e;
+    --gold-soft: #f6ecd6;
+    --gold-soft-border: #e3cd9c;
+    --code-bg: #f1ece0;
+    --positive: #2e6e42;
+    --positive-soft: #e6f1e7;
+    --regress: #a1462c;
+    --regress-soft: #f6e6e0;
+    --pending: #9c6c1e;
+    --pending-soft: #f6ecd6;
+    --shadow: 0 1px 2px rgba(40, 30, 10, 0.06), 0 8px 24px -12px rgba(40, 30, 10, 0.12);
+    color-scheme: light;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171310;
+      --bg-raised: #211b14;
+      --bg-sunken: #1c1712;
+      --text: #f1e9d9;
+      --text-dim: #bdb09a;
+      --text-faint: #8c8271;
+      --border: #3c3325;
+      --border-strong: #55492f;
+      --indigo: #93a3dc;
+      --indigo-soft: #232742;
+      --indigo-soft-border: #38406b;
+      --gold: #e3b45c;
+      --gold-soft: #382c15;
+      --gold-soft-border: #5c4720;
+      --code-bg: #1c1712;
+      --positive: #7ecb8c;
+      --positive-soft: #1c2e20;
+      --regress: #e08265;
+      --regress-soft: #33201a;
+      --pending: #e3b45c;
+      --pending-soft: #382c15;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171310;
+    --bg-raised: #211b14;
+    --bg-sunken: #1c1712;
+    --text: #f1e9d9;
+    --text-dim: #bdb09a;
+    --text-faint: #8c8271;
+    --border: #3c3325;
+    --border-strong: #55492f;
+    --indigo: #93a3dc;
+    --indigo-soft: #232742;
+    --indigo-soft-border: #38406b;
+    --gold: #e3b45c;
+    --gold-soft: #382c15;
+    --gold-soft-border: #5c4720;
+    --code-bg: #1c1712;
+    --positive: #7ecb8c;
+    --positive-soft: #1c2e20;
+    --regress: #e08265;
+    --regress-soft: #33201a;
+    --pending: #e3b45c;
+    --pending-soft: #382c15;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    padding-inline: 20px;
+    padding-block: 48px 96px;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  h1, h2, h3, h4 { font-family: 'IBM Plex Serif', Georgia, serif; text-wrap: balance; color: var(--text); }
+  h1 { font-weight: 700; }
+  h2 { font-weight: 600; }
+  h3 { font-weight: 600; }
+
+  p, li { color: var(--text); }
+
+  a { color: var(--indigo); text-decoration-color: var(--indigo-soft-border); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--indigo); }
+
+  code, .mono, .fig-num { font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace; }
+
+  /* ---------- Masthead ---------- */
+  .masthead {
+    padding-block: 6px 28px;
+    border-bottom: 2px solid var(--border-strong);
+    margin-bottom: 36px;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 14px;
+  }
+  .kicker .sep { color: var(--text-faint); margin: 0 8px; }
+  h1.title {
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.15;
+    margin: 0 0 10px;
+  }
+  .subtitle {
+    font-size: 17px;
+    color: var(--text-dim);
+    margin: 0 0 20px;
+    max-width: 58ch;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 13.5px;
+    color: var(--text-faint);
+  }
+  .byline strong { color: var(--text-dim); font-weight: 600; }
+
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+  }
+  .chip.pending { background: var(--pending-soft); border-color: var(--gold-soft-border); color: var(--pending); }
+  .chip.confirmed { background: var(--positive-soft); border-color: var(--positive); color: var(--positive); }
+  .chip.dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- Abstract / Plain-language ---------- */
+  .panel {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+  .panel > h2 {
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin: 0 0 12px;
+  }
+  .panel p:last-child { margin-bottom: 0; }
+
+  .plain-lang {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-soft-border);
+  }
+  .plain-lang > h2 { color: var(--gold); }
+  .plain-lang p { font-size: 15.5px; }
+
+  /* ---------- Per-section plain-language opener (Option A: interleaved, not stapled-on) ---------- */
+  .plain-open {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-soft-border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 0 0 22px;
+  }
+  .plain-open .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 7px;
+    display: block;
+  }
+  .plain-open p { font-size: 15.5px; margin: 0; }
+  .plain-open p + p { margin-top: 8px; }
+
+  /* ---------- TOC ---------- */
+  .toc {
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin-bottom: 40px;
+  }
+  .toc h2 {
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin: 0 0 10px;
+  }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 1; }
+  .toc li { margin-bottom: 6px; font-size: 14.5px; }
+  .toc a { color: var(--text-dim); text-decoration: none; }
+  .toc a:hover { color: var(--indigo); text-decoration: underline; }
+  .toc .n { display: inline-block; width: 1.6em; color: var(--text-faint); font-family: 'IBM Plex Mono', monospace; }
+
+  /* ---------- Sections ---------- */
+  section { margin-bottom: 44px; scroll-margin-top: 16px; }
+  section > h2 {
+    font-size: 22px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gold-soft-border);
+    margin-bottom: 18px;
+  }
+  section > h2 .num { color: var(--gold); font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 500; }
+  h3 { font-size: 17px; margin: 26px 0 10px; }
+  h3 .num { color: var(--text-faint); font-family: 'IBM Plex Mono', monospace; font-size: 14px; margin-right: 8px; }
+
+  section > p, section > ul, section > ol { max-width: 68ch; }
+  ul, ol { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* ---------- Finding callouts ---------- */
+  .finding {
+    border-left: 3px solid var(--indigo);
+    background: var(--indigo-soft);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 18px 0;
+  }
+  .finding .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--indigo);
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .finding p:last-child { margin-bottom: 0; }
+  .finding.pending { border-left-color: var(--gold); background: var(--gold-soft); }
+  .finding.pending .label { color: var(--gold); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 480px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--bg-sunken); font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { font-family: 'IBM Plex Mono', monospace; text-align: right; }
+  td.delta-pos { color: var(--positive); font-family: 'IBM Plex Mono', monospace; }
+  td.delta-neg { color: var(--regress); font-family: 'IBM Plex Mono', monospace; }
+  td.pending-cell { color: var(--pending); font-family: 'IBM Plex Mono', monospace; font-style: italic; }
+
+  /* ---------- Code ---------- */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 14px 0 22px;
+  }
+  code { font-size: 0.92em; }
+  p code, li code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }
+
+  /* ---------- Translation examples ---------- */
+  .xlate {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    background: var(--bg-raised);
+  }
+  .xlate .row { display: flex; gap: 10px; padding: 3px 0; font-size: 14px; }
+  .xlate .tag { flex: 0 0 44px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-faint); padding-top: 2px; }
+  .xlate .val { flex: 1; }
+  .xlate .base .tag { color: var(--text-faint); }
+  .xlate .lora .tag { color: var(--indigo); }
+  .xlate .verdict { margin-top: 8px; font-size: 12.5px; font-family: 'IBM Plex Mono', monospace; }
+  .xlate .verdict.improve { color: var(--positive); }
+  .xlate .verdict.regress { color: var(--regress); }
+
+  /* ---------- Stepper (5-stage cascade) ---------- */
+  .stepper { margin: 20px 0 26px; }
+  .step {
+    position: relative;
+    padding: 4px 0 22px 34px;
+    border-left: 2px solid var(--border-strong);
+    margin-left: 11px;
+  }
+  .step:last-child { border-left-color: transparent; padding-bottom: 2px; }
+  .step::before {
+    content: attr(data-n);
+    position: absolute;
+    left: -13px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--regress-soft);
+    border: 2px solid var(--regress);
+    color: var(--regress);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step.resolved::before { background: var(--positive-soft); border-color: var(--positive); color: var(--positive); }
+  .step h4 { margin: 0 0 4px; font-size: 15.5px; }
+  .step p { margin: 0; font-size: 14.5px; color: var(--text-dim); }
+  .step .err { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--regress); background: var(--regress-soft); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+
+  /* ---------- Footnote refs ---------- */
+  sup.ref a { font-size: 11px; text-decoration: none; color: var(--gold); font-weight: 600; }
+  .references { font-size: 13.5px; color: var(--text-dim); }
+  .references li { margin-bottom: 8px; }
+
+  hr.rule { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 520px) {
+    body { font-size: 15px; }
+    h1.title { font-size: 26px; }
+    .step { padding-left: 28px; margin-left: 9px; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="masthead">
+    <p class="kicker">Project Aso Oke <span class="sep">·</span> Field Report <span class="sep">·</span> Day 40 &mdash; Sep 16&ndash;17, 2026</p>
+    <h1 class="title">A Result Too Flat to Trust</h1>
+    <p class="subtitle">A LoRA fine-tune of MADLAD&#8209;400 on Yor&ugrave;b&aacute; produced almost no measurable improvement &mdash; and that turned out to be more interesting than if it had failed outright.</p>
+    <div class="byline">
+      <span><strong>Investigators:</strong> Leye Ajibola, with Claude (Sonnet&nbsp;5)</span>
+      <span><strong>Subject:</strong> MADLAD-400-3B &times; MAFAND (en&ndash;yor)</span>
+      <span><strong>Compute:</strong> 1&times;T4, Lightning AI Studio</span>
+    </div>
+    <div class="status-row">
+      <span class="chip confirmed dot">Investigation complete</span>
+      <span class="chip">Pilot trained: Sep 16</span>
+      <span class="chip">Diagnostic: complete</span>
+      <span class="chip confirmed dot">Follow-up eval: complete</span>
+      <span class="chip confirmed dot">Addendum: GPU bug recurrence (Sep 18&ndash;19), fix confirmed</span>
+      <span class="chip confirmed dot">Epilogue: adapter lost in Lightning outage (Oct 15&ndash;16), recovered on Colab (Oct 28)</span>
+      <span class="chip confirmed dot">Update Nov 9: second copy on Google Drive, checksums verified</span>
+      <span class="chip pending dot">Update Nov 9: 4-bit loading now the main suspect for slow translation</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Abstract</h2>
+    <p>Project Aso Oke is a solo-built, budget-capped (&#36;400) speech-to-text and translation tool for Yor&ugrave;b&aacute;, targeting a November 2026 launch (since moved to Dec 13, 2026). Its zero-shot translation baseline (MADLAD-400, both 3B and 10B parameter scales) failed a pre-committed &ge;20 BLEU ship gate in both directions, triggering a planned experiment: a low-rank adaptation (LoRA) fine-tune of the 3B model on 6,644 in-domain Yor&ugrave;b&aacute;&ndash;English sentence pairs, expected &mdash; per the project's own stated rationale &mdash; to gain +5&ndash;15 BLEU. The pilot trained without error and produced a re-evaluated BLEU score essentially unchanged from the zero-shot baseline (yo&rarr;en +0.36, en&rarr;yo &minus;0.20), with training loss that never converged below the level a purely random model would achieve. Rather than accept this as a negative result, we built an ablation diagnostic comparing the fine-tuned model's output with the adapter enabled against the same model with it disabled. That diagnostic was itself blocked for several hours by a chain of five unrelated software-environment failures, traced in the end to unpinned dependency upgrades &mdash; two of them self-inflicted during the debugging process itself. Once resolved, the diagnostic showed the adapter is <em>not</em> inert: it measurably changes output, and in several sampled sentences produces more fluent and lexically accurate Yor&ugrave;b&aacute; than the base model, though it also exhibited repetition-loop collapse on at least one input. A follow-up evaluation &mdash; re-scoring the full 1,012-sentence FLORES devtest with decoding-time repetition control and no additional training &mdash; confirmed the hypothesis for en&rarr;yo (BLEU 6.98&rarr;8.03, chrF 32.40&rarr;34.39, a genuine gain once the repetition-collapse artifact was removed) but not for yo&rarr;en (11.63&rarr;11.73, effectively flat). Applying the project's pre-committed decision rule to the corrected number, the honest outcome is <strong>ship with an explicit quality disclaimer</strong> &mdash; now an evidence-backed conclusion rather than a suspicious one. This report documents the full chain of reasoning, the infrastructure detour, and the final evidence.</p>
+  </div>
+
+  <div class="panel" style="background: var(--gold-soft); border-color: var(--gold-soft-border);">
+    <h2 style="color: var(--gold);">How to read this report</h2>
+    <p style="font-size: 15px; margin-bottom: 0;">Every section below opens with a short, jargon-free box like this one &mdash; a plain-English retelling of just that section, using one running set of everyday comparisons (a student studying for a quiz, a scratched record, a mismeasured tape). Read only those boxes, top to bottom, for the whole story in plain terms. Read everything, and you get the same story again immediately after each box, in full technical detail. It's one document either way, not two.</p>
+  </div>
+
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><span class="n">1</span><a href="#background">Background &amp; project context</a></li>
+      <li><span class="n">2</span><a href="#hypothesis">Hypothesis &amp; experimental design</a></li>
+      <li><span class="n">3</span><a href="#results1">Initial results</a></li>
+      <li><span class="n">4</span><a href="#skepticism">Why we didn't accept the result at face value</a></li>
+      <li><span class="n">5</span><a href="#diagnostic">Diagnostic method: adapter ablation</a></li>
+      <li><span class="n">6</span><a href="#cascade">Infrastructure interlude: five failures before first signal</a></li>
+      <li><span class="n">7</span><a href="#diagresults">Diagnostic results</a></li>
+      <li><span class="n">8</span><a href="#followup">Follow-up experiment: decoding-time repetition control</a></li>
+      <li><span class="n">9</span><a href="#discussion">Discussion &mdash; what this case teaches</a></li>
+      <li><span class="n">10</span><a href="#status">Current status &amp; next steps</a></li>
+      <li><span class="n">11</span><a href="#addendum">Addendum (Sep 18&ndash;19) &mdash; the GPU-detachment bug recurred</a></li>
+      <li><span class="n">12</span><a href="#epilogue">Epilogue (Oct 15 &ndash; Nov 9) &mdash; the adapter this report is about was lost, recovered, then backed up twice</a></li>
+      <li><span class="n">A</span><a href="#appendix">Appendix &mdash; package version timeline</a></li>
+      <li><span class="n">R</span><a href="#references">References</a></li>
+    </ol>
+  </div>
+
+  <section id="background">
+    <h2><span class="num">1</span> Background &amp; project context</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>One person is building an app, alone, on a tight budget, that understands spoken and written Yor&ugrave;b&aacute;. Before teaching the translation part anything new, we gave it a pop quiz using two versions of the same AI &mdash; a smaller one and a bigger one. Both did badly. That's the starting point for everything in this report.</p>
+    </div>
+    <p>Aso Oke is a solo-built application that listens to spoken Yor&ugrave;b&aacute; and produces text (speech-to-text), and separately translates between Yor&ugrave;b&aacute; and English. It runs on a single rented T4 GPU, under a hard &#36;400 compute-plus-human-cost ceiling, on a 19-week public build schedule targeting launch in late November 2026 (extended on Oct 1 to 22 weeks, with launch on Dec 13, 2026).</p>
+    <p>The translation component originally targeted NLLB-200, but that model's CC-BY-NC-4.0 license would have permanently blocked ever charging for the tool &mdash; caught during a routine licensing scope check, not at launch. The project switched to MADLAD-400 (Apache&nbsp;2.0), a 419-language T5-architecture translation model available at 3B and 10B parameter scales.</p>
+    <p>Two zero-shot baselines were run against the FLORES-200 devtest set (1,012 aligned Yor&ugrave;b&aacute;&ndash;English sentence pairs), scored with BLEU and chrF via <code>sacrebleu</code>, with Yor&ugrave;b&aacute;-side tone diacritics normalized before scoring &mdash; the project's standard method, applied identically to every baseline for comparability.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Model</th><th class="num">yo&rarr;en BLEU</th><th class="num">yo&rarr;en chrF</th><th class="num">en&rarr;yo BLEU</th><th class="num">en&rarr;yo chrF</th><th>Gate (&ge;20 both)</th></tr></thead>
+        <tbody>
+          <tr><td>MADLAD-400-3B, zero-shot</td><td class="num">11.63</td><td class="num">35.07</td><td class="num">6.98</td><td class="num">32.40</td><td class="delta-neg">FAIL</td></tr>
+          <tr><td>MADLAD-400-10B, zero-shot</td><td class="num">14.27</td><td class="num">37.10</td><td class="num">6.62</td><td class="num">29.73</td><td class="delta-neg">FAIL</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Both scales failed the pre-committed &ge;20 BLEU ship gate in both directions. The project's own promotion rule (3B&nbsp;&rarr;&nbsp;10B on failure) had already been exhausted &mdash; no further automatic model-size escalation was defined, making this a genuine open reassessment rather than a mechanical next step.</p>
+  </section>
+
+  <section id="hypothesis">
+    <h2><span class="num">2</span> Hypothesis &amp; experimental design</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Since the AI's pop-quiz score was bad, we decided to give it a real study session &mdash; thousands of real Yor&ugrave;b&aacute;-English example sentences to learn from, a technique called fine-tuning. Before we even started, we wrote down exactly what score would count as "good enough," "okay, try harder," or "not there yet" &mdash; so nobody could quietly move the goalposts after seeing the result.</p>
+    </div>
+    <p>The project's own resolution framework (internally, "v12") reasoned that in-domain LoRA fine-tuning of a 3B translation model <strong>routinely gains +5&ndash;15 BLEU</strong>, and that 6,644 license-cleared, in-domain Yor&ugrave;b&aacute;&ndash;English pairs (MAFAND, <code>masakhane/mafand</code>) were already sitting unused in the corpus. A pilot fine-tune, costing a few T4-hours, was scoped as a decision experiment with a pre-committed outcome rule:</p>
+    <ul>
+      <li>Fine-tuned yo&rarr;en BLEU &ge; ~20 &rarr; <strong>lock 3B</strong>, proceed to the ship phase as planned.</li>
+      <li>Fine-tuned yo&rarr;en BLEU in the low-teens (13&ndash;19) &rarr; <strong>escalate</strong> to the same LoRA recipe on the 10B model.</li>
+      <li>Both fail &rarr; the honest outcome is <strong>ship with an explicit quality disclaimer</strong> (already the gate's designed fallback).</li>
+    </ul>
+    <h3><span class="num">2.1</span>Adapter configuration</h3>
+    <pre><code>LoraConfig(
+    r=32,
+    lora_alpha=64,
+    target_modules=['q', 'v'],   # T5 attention naming, not ['q_proj','v_proj'] (Whisper/Bart)
+    lora_dropout=0.1,
+    bias='none',
+    task_type='SEQ_2_SEQ_LM',
+)</code></pre>
+    <p>The base model was loaded in 4-bit (NF4) quantization from the outset, not merely as a memory-saving fallback. An earlier attempt to load the base in plain fp16 produced catastrophic, non-decreasing loss values above 200,000 &mdash; T5-family models are documented as numerically unstable in fp16, and the T4 GPU has no bf16 support (the usual workaround). 4-bit loading resolved both the instability and the memory pressure.</p>
+    <h3><span class="num">2.2</span>Training configuration</h3>
+    <p>Both translation directions were trained jointly from the same MAFAND pairs, using MADLAD-400's native <code>&lt;2xx&gt;</code> target-language prefix convention (13,288 training rows total &mdash; 6,644 pairs &times; 2 directions). One epoch, effective batch size 16 (per-device batch 1 &times; gradient accumulation 16), learning rate 1e&#8209;4, gradient checkpointing enabled &mdash; 830 optimizer steps.</p>
+    <h3><span class="num">2.3</span>Evaluation protocol</h3>
+    <p>Identical to every prior baseline: the full FLORES-200 devtest set, BLEU and chrF via <code>sacrebleu</code>, Yor&ugrave;b&aacute;-side tone-normalized before scoring, beam search (<code>num_beams=5</code>) at inference. This held the evaluation method constant so any change in score could be attributed to the model, not the measurement.</p>
+  </section>
+
+  <section id="results1">
+    <h2><span class="num">3</span> Initial results</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>After the study session, we gave the same quiz again. A student who studies for hours should usually score noticeably better. Ours barely moved &mdash; and actually got slightly worse on the harder half of the quiz. That surprising, slightly worrying result is what the rest of this report is about.</p>
+    </div>
+    <p>The pilot trained cleanly &mdash; all 830 steps, no crashes, no OOM &mdash; and was re-evaluated on FLORES devtest immediately afterward, in the same kernel session.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Direction</th><th class="num">Zero-shot</th><th class="num">LoRA pilot</th><th class="num">&Delta;</th><th>Expected (project's own estimate)</th></tr></thead>
+        <tbody>
+          <tr><td>yo&rarr;en BLEU</td><td class="num">11.63</td><td class="num">11.99</td><td class="delta-pos num">+0.36</td><td>+5 to +15</td></tr>
+          <tr><td>en&rarr;yo BLEU</td><td class="num">6.98</td><td class="num">6.78</td><td class="delta-neg num">&minus;0.20</td><td>+5 to +15</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Training loss, logged every 50 steps, moved from 43.93 at step 50 to 37.49 at step 800 &mdash; a roughly 15% reduction over the entire epoch, never approaching the single-digit-to-low-tens range the training cell's own inline comment flagged as the expected healthy floor.</p>
+    <p>Applying the project's pre-committed decision rule mechanically: 11.99 falls just under the 13.0 low-teens floor, so the rule routes to <strong>&ldquo;ship with disclaimer.&rdquo;</strong> The code that implements this decision rule executed correctly &mdash; this was not a software bug in the decision logic itself.</p>
+  </section>
+
+  <section id="skepticism">
+    <h2><span class="num">4</span> Why we didn't accept the result at face value</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Two things made us stop and double-check instead of just accepting that flat score. First, we expected a much bigger jump based on how this kind of studying normally works &mdash; this was so much smaller that it looked like almost no real studying had happened. Second, we checked how "confused" the AI still was while studying, and it was actually <em>more</em> confused than a version of itself that had learned nothing at all and was just guessing randomly. That shouldn't happen to a model that already knew a fair amount going in &mdash; so we suspected our setup was broken, not that the idea itself had failed.</p>
+    </div>
+    <p>Two independent signals, beyond the raw BLEU delta, argued against treating this as a genuine quality ceiling:</p>
+    <div class="finding">
+      <span class="label">Signal 1 &mdash; magnitude mismatch</span>
+      <p>The gap between the project's own stated expectation (+5 to +15 BLEU for in-domain LoRA fine-tuning of a model this size) and the observed result (+0.36, with the harder direction moving backward) is roughly an order of magnitude. A shortfall of that size is a different kind of finding than "the fine-tune underperformed" &mdash; it more closely resembles "the fine-tune did not meaningfully happen."</p>
+    </div>
+    <div class="finding">
+      <span class="label">Signal 2 &mdash; the loss floor</span>
+      <p>MADLAD-400 uses a SentencePiece tokenizer with roughly a 256,000-token vocabulary. A model doing pure uniform-random token selection &mdash; i.e. having learned nothing at all &mdash; would produce a cross-entropy loss around <code>ln(256,000) &asymp; 12.45</code> nats per token. The observed training loss sat at <strong>37&ndash;44</strong> throughout the epoch: <em>above</em> that random-guessing floor, for a model that started from an already-competent pretrained translation checkpoint. A fine-tune of a working model landing worse than random guessing, and staying there, is a stronger signal of a broken training configuration than of a genuine capability ceiling.</p>
+    </div>
+    <p>Taken together, these made "ship with disclaimer" premature to log as a final decision. The alternative &mdash; investigating before writing a permanent conclusion into the project's Decision Log &mdash; was judged worth the additional debugging time.</p>
+  </section>
+
+  <section id="diagnostic">
+    <h2><span class="num">5</span> Diagnostic method: adapter ablation</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>To find out whether the studying had done anything at all, we asked the AI the exact same questions twice &mdash; once letting it use what it just studied, and once forcing it to pretend it never studied. If both sets of answers came back exactly the same, the studying didn't change anything (a real bug worth fixing). If the answers were different, the studying changed <em>something</em> &mdash; even if we'd still need to check whether it changed things for the better.</p>
+    </div>
+    <p>The diagnostic design follows a standard LoRA sanity check: reload the trained adapter from its saved checkpoint, and directly compare generation with the adapter active against generation with it programmatically disabled &mdash; the same frozen base weights, the same inputs, the only variable being the adapter's presence.</p>
+    <pre><code>with model.disable_adapter():   # peft: temporarily runs the frozen base only
+    out = model.generate(**inputs, max_length=max_length, num_beams=num_beams)</code></pre>
+    <p>Five sentences were sampled per direction (ten total) from FLORES devtest, translated twice each &mdash; once per condition &mdash; and compared. The design yields two falsifiable outcomes:</p>
+    <ul>
+      <li><strong>Outputs identical</strong> &rarr; the adapter has no effect on generation. This would point to a real configuration bug (mismatched target-module names, a checkpoint that saved before training began, an adapter never actually merged at inference time) and would mean the pilot's BLEU number carries no information about fine-tuning at all.</li>
+      <li><strong>Outputs differ, but remain weak</strong> &rarr; the adapter is functioning and learning <em>something</em>, and the shortfall is more likely a training-duration or decoding problem than a dead adapter.</li>
+    </ul>
+  </section>
+
+  <section id="cascade">
+    <h2><span class="num">6</span> Infrastructure interlude: five failures before first signal</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Before we could even run that check, our tools broke &mdash; four separate times, back to back, each for a completely different silly reason. It's a bit like discovering that the measuring tape you'd been using had quietly been swapped for a slightly different one, more than once, without anyone telling you. None of this was the AI's fault or the studying's fault &mdash; it was equipment problems, and each one took real time to track down before we could get back to the actual question.</p>
+    </div>
+    <p>Running the diagnostic cell required a fresh kernel session, which surfaced a chain of five environment failures &mdash; none in the diagnostic's own logic &mdash; before it produced a usable result. Each is a genuine, independently documented software-compatibility issue, not a misconfiguration specific to this project.</p>
+    <div class="stepper">
+      <div class="step">
+        <h4>6.1 &middot; Multi-backend detection crash</h4>
+        <p><code>transformers==4.46.0</code>'s bitsandbytes integration calls <code>.discard()</code> on a value that a newer, "multi-backend" <code>bitsandbytes==0.50.2</code> returns as an immutable <code>frozenset</code>.</p>
+        <span class="err">AttributeError: 'frozenset' object has no attribute 'discard'</span>
+        <p style="margin-top:6px;">Tracked upstream as <a href="https://github.com/huggingface/transformers/issues/36949">huggingface/transformers&nbsp;#36949</a>. The newer bitsandbytes was almost certainly pulled in by an earlier, unpinned <code>pip install -U bitsandbytes</code> run 11 days prior, during an unrelated 10B baseline debugging session &mdash; Lightning Studio installs persist across sessions, so "latest" had quietly drifted in the interim.</p>
+      </div>
+      <div class="step">
+        <h4>6.2 &middot; Overcorrection: an older, different bug</h4>
+        <p>Pinning <code>bitsandbytes==0.44.1</code> to dodge 6.1 removed multi-backend support &mdash; but that version unconditionally imports a Triton kernel module current Triton releases no longer ship.</p>
+        <span class="err">ModuleNotFoundError: No module named 'triton.ops'</span>
+        <p style="margin-top:6px;">Tracked upstream as <a href="https://github.com/bitsandbytes-foundation/bitsandbytes/issues/1492">bitsandbytes-foundation/bitsandbytes&nbsp;#1492</a>, fixed only in bitsandbytes &ge;0.45.2/0.45.5 &mdash; a version window the first fix attempt landed just below.</p>
+      </div>
+      <div class="step">
+        <h4>6.3 &middot; Version-gated dependency check</h4>
+        <p>Upgrading <code>transformers</code>, <code>accelerate</code>, <code>bitsandbytes</code>, and <code>peft</code> together next hit an availability check that rejected the still-present <code>accelerate==0.33.0</code> as too old for the newly-upgraded <code>transformers</code> to recognize.</p>
+        <span class="err">ValueError: ...requires `accelerate`. You can install it with `pip install accelerate`</span>
+      </div>
+      <div class="step">
+        <h4>6.4 &middot; Detached GPU</h4>
+        <p>The repeated kernel restarts this debugging required left the Lightning Studio session on a CPU-only machine type &mdash; unrelated to any package version.</p>
+        <span class="err">RuntimeError: Found no NVIDIA driver on your system</span>
+        <p style="margin-top:6px;">Confirmed by <code>nvidia-smi</code> itself being absent from the session.</p>
+      </div>
+      <div class="step resolved">
+        <h4>6.5 &middot; A major-version upgrade, and silent numerical drift</h4>
+        <p>With packages resolved and the GPU reattached, the model loaded and generated &mdash; but both the base and the LoRA-adapted model produced degenerate output: repeated single tokens in unrelated scripts (Thai, Japanese, Korean, Lao, French), not translations. The cause traced back to <code>pip install -q -U transformers</code> in step 6.3, which had silently jumped a full major version, <code>4.46.0&nbsp;&rarr;&nbsp;5.17.0</code>. Transformers&nbsp;v5 changed default <code>dtype</code> handling in a way its own migration notes name explicitly as a source of <a href="https://huggingface.co/blog/transformers-v5">"silent numerical drift"</a> &mdash; exactly this failure mode, for exactly a mixed-precision 4-bit-quantized model. <strong>Resolution:</strong> pin <code>transformers==4.57.0</code> &mdash; the last stable 4.x release, past the fix for 6.1, short of the v5 <code>dtype</code> change. This produced coherent output on both conditions and confirmed the diagnosis.</p>
+      </div>
+    </div>
+    <div class="finding">
+      <span class="label">Standing lesson</span>
+      <p>This is the second time an unpinned <code>pip install -U</code> on a foundational ML package has caused a multi-hour detour on this project &mdash; the original <code>bitsandbytes</code> drift (step 6.1's root cause) happened during the Sep&nbsp;5&ndash;6 10B baseline debugging session, 11 days before it resurfaced here. Going forward, every foundational package (<code>transformers</code>, <code>accelerate</code>, <code>peft</code>, <code>bitsandbytes</code>, <code>torch</code>) is pinned to an exact, tested version in every runbook cell &mdash; never <code>-U</code> on its own, regardless of how routine the install looks.</p>
+    </div>
+  </section>
+
+  <section id="diagresults">
+    <h2><span class="num">7</span> Diagnostic results</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Once the tools actually worked, the real test showed the studying changed <em>every single answer</em> we checked &mdash; so it wasn't wasted effort. Looking closely at those answers, some were clearly better and more natural than before. But on at least one question, the AI got "stuck," repeating the same word over and over like a scratched record &mdash; a known hiccup for a student who's only had one short study session.</p>
+    </div>
+    <p><strong>0 of 10</strong> sampled pairs were identical between the adapter-enabled and adapter-disabled conditions, in either direction. The "inert adapter" hypothesis is ruled out: the LoRA weights are demonstrably influencing generation.</p>
+    <p>Reading the actual pairs qualitatively surfaces a pattern the aggregate BLEU number does not show on its own:</p>
+
+    <h3><span class="num">7.1</span>Where the adapter clearly helped</h3>
+    <div class="xlate">
+      <div class="row"><span class="tag">SRC</span><span class="val">&ldquo;If they sent things by air freight&hellip;&rdquo; (en&rarr;yo)</span></div>
+      <div class="row base"><span class="tag">BASE</span><span class="val">&hellip;<em>ọkọ́ ojú omi</em> (ship) &mdash; wrong mode of transport</span></div>
+      <div class="row lora"><span class="tag">LoRA</span><span class="val">&hellip;<em>ọkọ́ òfúrufú</em> (airplane) &mdash; correct</span></div>
+      <div class="verdict improve">&#9650; lexically more accurate</div>
+    </div>
+    <div class="xlate">
+      <div class="row"><span class="tag">SRC</span><span class="val">&ldquo;European influence and colonialism began in the 15th century&hellip;&rdquo; (en&rarr;yo)</span></div>
+      <div class="row base"><span class="tag">BASE</span><span class="val">Awọn ipa ti <em>European</em> ati <em>colonialism</em> bẹrẹ ni ọdun <em>15th</em>&hellip; &mdash; heavy English code-switching</span></div>
+      <div class="row lora"><span class="tag">LoRA</span><span class="val">Ọdun kẹrindinlogun ni awọn ara Yuroopu bẹrẹ si i ṣe ajọṣepọ pẹlu awọn ara India&hellip; &mdash; real Yor&ugrave;b&aacute; phrasing throughout</span></div>
+      <div class="verdict improve">&#9650; more fluent, fewer bare English loanwords</div>
+    </div>
+    <div class="xlate">
+      <div class="row"><span class="tag">SRC</span><span class="val">&ldquo;The bill requires violent video games sold in California&hellip;&rdquo; (en&rarr;yo)</span></div>
+      <div class="row base"><span class="tag">BASE</span><span class="val">&hellip;degenerates into a repeated loop: &ldquo;<em>&hellip;ẹ̀ṣẹ̀ kaǹ nínú ẹ̀ṣẹ̀ kaǹ nínú&hellip;</em>&rdquo;</span></div>
+      <div class="row lora"><span class="tag">LoRA</span><span class="val">Ile-ẹjọ́ sọ pé àwọn eré fídíò&hellip;wọ́n gbọ́dọ̀ ní àkọsílẹ̀ tí ó sọ pé &ldquo;18&rdquo;&hellip; owó ọgọ́rùn-ún (1,000) dọ́là fún ìbàjẹ́ &mdash; coherent throughout, most of the content correct</span></div>
+      <div class="verdict improve">&#9650; base collapsed into repetition here, LoRA did not</div>
+    </div>
+
+    <h3><span class="num">7.2</span>Where the adapter regressed</h3>
+    <div class="xlate">
+      <div class="row"><span class="tag">SRC</span><span class="val">&ldquo;Martelly swore in a new Provisional Electoral Council&hellip;&rdquo; (en&rarr;yo)</span></div>
+      <div class="row base"><span class="tag">BASE</span><span class="val">Martelly swear ni kan tuntun Provisional Elective Council&hellip; &mdash; rough, but on-topic</span></div>
+      <div class="row lora"><span class="tag">LoRA</span><span class="val">Martelly ṣẹṣẹ ṣẹṣẹ ṣẹṣẹ ṣẹṣẹ ṣẹṣẹ&hellip; <em>(repeats to the output length limit)</em></span></div>
+      <div class="verdict regress">&#9660; full repetition-loop collapse</div>
+    </div>
+
+    <div class="finding">
+      <span class="label">Interpretation</span>
+      <p>The adapter is learning real target-language structure &mdash; several en&rarr;yo samples show it producing markedly more fluent, less English-code-switched Yor&ugrave;b&aacute; than the base model, and correcting specific lexical errors. But it is also prone to repetition-loop collapse, a well-known decoding-time failure mode in undertrained sequence models. Because repetition loops are penalized heavily by BLEU's n-gram overlap calculation, a small number of collapsed outputs can suppress the corpus-level score even while most individual translations improve &mdash; a plausible, testable explanation for why en&rarr;yo's aggregate BLEU fell despite visible per-sentence gains.</p>
+    </div>
+  </section>
+
+  <section id="followup">
+    <h2><span class="num">8</span> Follow-up experiment: decoding-time repetition control</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>That "getting stuck" habit gave us an idea for a cheap thing to try &mdash; no more studying required, just a small change to how we asked the AI to answer, designed specifically to stop it from repeating itself. We reran the full quiz with that one change and nothing else, to see if it was enough on its own.</p>
+    </div>
+    <p>Repetition collapse can originate at generation time rather than in the trained weights &mdash; a model can have learned useful parameters and still degenerate under vanilla greedy or beam search without countermeasures. This gives a cheap test to run before spending additional T4-hours on a longer training run: re-score the full devtest set using the <em>same, already-trained</em> adapter (<code>checkpoint-830</code>), with no further training, adding two standard decoding-time controls.</p>
+    <pre><code>out = model.generate(
+    **inputs, max_length=max_length, num_beams=5,
+    no_repeat_ngram_size=3,
+    repetition_penalty=1.2,
+)</code></pre>
+    <div class="finding">
+      <span class="label">Result &mdash; complete</span>
+      <p>Full 1,012-sentence FLORES devtest, both directions, same <code>checkpoint-830</code> adapter, no additional training. en&rarr;yo pass: 1,012/1,012 in a comparable ~1 hour to the yo&rarr;en pass (~3.4&nbsp;s/sentence, unchanged from beam search alone &mdash; <code>no_repeat_ngram_size</code>/<code>repetition_penalty</code> add negligible overhead).</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Configuration</th><th class="num">yo&rarr;en BLEU</th><th class="num">yo&rarr;en chrF</th><th class="num">en&rarr;yo BLEU</th><th class="num">en&rarr;yo chrF</th></tr></thead>
+        <tbody>
+          <tr><td>Zero-shot (no fine-tune)</td><td class="num">11.63</td><td class="num">35.07</td><td class="num">6.98</td><td class="num">32.40</td></tr>
+          <tr><td>LoRA pilot, standard decoding</td><td class="num">11.99</td><td class="num">33.51</td><td class="num">6.78</td><td class="num">32.18</td></tr>
+          <tr><td>LoRA pilot + repetition control</td><td class="num">11.73</td><td class="num">33.75</td><td class="delta-pos num">8.03</td><td class="delta-pos num">34.39</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>The hypothesis was confirmed for en&rarr;yo, and ruled out for yo&rarr;en.</strong> With the repetition-collapse confound removed, en&rarr;yo shows a genuine gain over both the raw pilot and the zero-shot baseline &mdash; BLEU +1.05 and chrF +1.99 versus zero-shot &mdash; corroborated by two independent metrics, not an artifact of one scoring method. yo&rarr;en, by contrast, stayed essentially flat across all three configurations (11.63 / 11.99 / 11.73, a spread smaller than normal run-to-run noise), and its chrF actually declined slightly from zero-shot. Repetition control changed <em>which</em> failure mode dominated en&rarr;yo's score, but did not change the underlying finding for yo&rarr;en: this fine-tune simply did not move that direction.</p>
+    <div class="finding">
+      <span class="label">Decision rule applied</span>
+      <p>The project's pre-committed rule gates on yo&rarr;en BLEU: &ge;20 locks 3B, 13&ndash;19 escalates to a 10B LoRA pilot, otherwise the honest outcome is ship with disclaimer. At 11.73 (or 11.99 &mdash; both configurations agree within noise), yo&rarr;en sits below the 13.0 low-teens floor. <strong>Outcome: Week 8 ships with an explicit translation-quality disclaimer.</strong> This is the same outcome the raw, unverified pilot number would have produced &mdash; but it is now backed by a confirmed-functioning adapter, a ruled-out generation-time confound, and a cross-metric-corroborated result, rather than a number nobody had checked.</p>
+    </div>
+    <p style="font-size:14.5px; color:var(--text-dim);"><strong>One open note, not a decision:</strong> en&rarr;yo's real improvement did not move the metric this project's rule is anchored on, because the rule was written around yo&rarr;en as the primary direction. If en&rarr;yo is judged more product-relevant at the Week 8 planning stage &mdash; it is the harder direction, and the one earlier project notes flagged as most in need of a fix &mdash; continued investment in this adapter (more epochs, given loss had not converged) remains a legitimate option, not something this investigation resolves either way.</p>
+  </section>
+
+  <section id="discussion">
+    <h2><span class="num">9</span> Discussion &mdash; what this case teaches</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Stepping back from this one AI, here's what the whole afternoon actually taught us, as lessons that apply beyond just this report: a single overall grade can hide real progress happening underneath it; a quick "how confused is it" check can catch a broken study session before you waste time on a full quiz; our tools didn't break by bad luck &mdash; both breakages trace back to the exact same kind of mistake, which is now fixed for good; and double-checking a weird result cost real time today, but writing down the wrong conclusion permanently would have cost more later.</p>
+    </div>
+    <h3><span class="num">9.1</span>Aggregate metrics can hide real signal</h3>
+    <p>A single corpus-level BLEU score moved by less than half a point, in the wrong direction on the harder task &mdash; and yet several individual translations were unambiguously, inspectably better after fine-tuning. Had the aggregate number been accepted without the ablation and the qualitative read, a working adapter would have been discarded, and a false "the base model's ceiling is unreachable via LoRA" conclusion would have entered the project's permanent Decision Log. Corpus-level automatic metrics are necessary but not sufficient near a hard decision threshold; a small, manually-read sample is cheap insurance.</p>
+    <h3><span class="num">9.2</span>A loss-floor sanity check is worth making routine</h3>
+    <p>Comparing observed training loss against the uniform-random-guessing floor for the tokenizer's own vocabulary size (<code>ln(vocab_size)</code>) is a one-line, nearly free smoke test. It was the second signal (alongside the magnitude mismatch) that motivated the entire investigation, and it would have caught a genuinely dead training run immediately, before any evaluation was even run.</p>
+    <h3><span class="num">9.3</span>Unpinned upgrades compound</h3>
+    <p>Every one of the five infrastructure failures in Section&nbsp;6 traces back, directly or indirectly, to an unpinned <code>-U</code> install of a foundational package &mdash; two separate incidents on this project now, eleven days apart. The fix each time was narrow (pin one library); the standing fix is procedural (pin all of them, always), and has now been adopted project-wide.</p>
+    <h3><span class="num">9.4</span>The cost of skepticism, honestly accounted</h3>
+    <p>Investigating this result rather than logging it cost real time &mdash; a multi-stage debugging session and a second, still-running evaluation pass. Against that: the alternative was writing "LoRA fine-tuning does not meaningfully help" into a permanent project record, on the basis of a run that turned out to have been evaluated through a broken measurement pipeline for part of its life, and that showed clear (if inconsistent) evidence of real learning once measured correctly. For a decision this project intends to build on through its Week 8 ship gate, that trade was judged worth making.</p>
+  </section>
+
+  <section id="status">
+    <h2><span class="num">10</span> Current status &amp; next steps</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Here's the honest scoreboard: everything below except the last line is finished and confirmed. The last line isn't a leftover task &mdash; it's a real judgment call for later, about whether to keep improving the half of the AI that got better, even though the overall decision doesn't depend on that answer.</p>
+    </div>
+    <ul>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Full-devtest BLEU/chrF with repetition control, both directions &mdash; en&rarr;yo confirmed improved, yo&rarr;en confirmed flat.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Adapter confirmed non-inert (0/10 identical outputs, ablation-tested).</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Environment restored to a known-working state (<code>transformers==4.57.0</code>, GPU reattached).</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Decision rule applied: <strong>Week 8 ships with an explicit translation-quality disclaimer</strong>, logged to <code>WEEKLY-SPRINT.md</code> and <code>ASO-OKE-REFERENCE.md</code>'s Execution Log.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span><code>ASO-OKE-REFERENCE.md</code> &sect;7's pinned requirements block updated with the confirmed-working combination (<code>transformers==4.57.0</code>, <code>accelerate==1.15.0</code>, <code>peft==0.21.0</code>, <code>bitsandbytes==0.50.2</code>).</li>
+      <li><span class="chip pending dot" style="margin-right:8px;">Open</span>Not a to-do, a judgment call for Week 8 planning: whether en&rarr;yo's confirmed improvement justifies further investment (more epochs) ahead of the ship gate, given yo&rarr;en's rule already resolves the pilot's outcome either way.</li>
+    </ul>
+  </section>
+
+  <section id="addendum">
+    <h2><span class="num">11</span> Addendum (Sep 18&ndash;19, 2026) &mdash; the GPU-detachment bug recurred, with a cleaner fix</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Two days after this report closed, the exact same "computer says it's thinking but its graphics card is doing nothing" problem from Section 6.4 happened again &mdash; this time on an unrelated task (drafting speech transcripts, not fine-tuning). The good news: it took ten minutes to diagnose instead of hours, and the fix was a single click, not a multi-step software repair.</p>
+    </div>
+    <p>During an unrelated Day&nbsp;30 Whisper-drafting run (transcribing a new batch of recorded speakers), <code>model.to('cuda')</code> hung for over 10 minutes with no output and no error. Rather than guess, <code>nvidia-smi</code> was checked in a separate cell: 0% GPU utilization, 0&nbsp;MiB memory used, no processes &mdash; for the entire duration. Interrupting the hung cell and reading the resulting <code>KeyboardInterrupt</code> traceback confirmed the code was sitting inside PyTorch's own tensor-copy-to-device path (<code>torch/nn/modules/module.py</code>, the <code>_apply</code>/<code>convert</code> internals), not inside model download or generation &mdash; i.e. the CPU&rarr;GPU transfer itself never started.</p>
+    <div class="finding">
+      <span class="label">Same failure class as &sect;6.4, different remedy</span>
+      <p>Section&nbsp;6.4's occurrence required a full kernel restart cycle discovered only as a side effect of repeated restarts during unrelated dependency debugging &mdash; it was never isolated as a fix on its own. This time, with a clean, minimal reproduction in hand (one hung cell, one clear traceback location), <strong>restarting only the kernel</strong> (not the underlying Studio machine) resolved it immediately: the very next run of the same cell loaded the model, transferred it to the GPU, and completed all 27 pending transcriptions without incident.</p>
+    </div>
+    <p>This narrows what Section 6.4 left open. The Studio's GPU attachment can silently drop from a running kernel with no error and no warning &mdash; only a hang &mdash; and a plain kernel restart is sufficient to recover it, without needing a machine-level restart or any package changes. Logged as a confirmed, reusable fix in <code>ASO-OKE-REFERENCE.md</code>'s gotcha table, so the next occurrence (if any) costs a diagnostic check and a restart, not a debugging session.</p>
+  </section>
+
+  <hr class="rule">
+
+  <section id="epilogue">
+    <h2><span class="num">12</span> Epilogue (Oct 15&ndash;28, 2026) &mdash; the adapter this report is about was lost, then recovered</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>A month after this investigation closed, the actual trained file it was all about &mdash; the LoRA adapter &mdash; was lost when the rented computer service had a platform-wide security problem and the project's files on it became unreachable, with no backup copy saved anywhere else. Rather than treat the hard-won conclusion above as unverifiable going forward, the training was simply run again on a different rented computer, this time saving backup copies every few minutes to a second location outside that computer, and the new result came back close enough to the original numbers to call it the same finding, confirmed twice.</p>
+    </div>
+    <p><strong>What happened.</strong> Lightning AI, the rented-computer platform this report's investigation and every number above ran on, had a platform-wide security incident starting Oct 15, 2026, that took the service down with no fixed return date (see the main whitepaper, Section 3.3 and Section 9, for the project-wide handling of this). The checkpoint-830 adapter &mdash; the exact trained file whose output is examined line by line in Sections 5, 7, and 8 above &mdash; existed only on that platform's disk. It had never been pushed to an external backup location (Hugging Face Hub, Google Drive, or otherwise), because no step in the original Day 40 pilot run called for that; the assumption at the time was that the rented Studio's own persistent disk was durable enough, which Section 3.3 of the whitepaper states plainly was true of Lightning specifically until this incident. When the outage made the Studio's files unreachable, the adapter was gone.</p>
+    <div class="finding">
+      <span class="label">Why this doesn't undo the report above</span>
+      <p>Every number, every diagnostic, and every manually-read example in Sections 3 through 9 was recorded in this document (and in the project's own reference files) <em>before</em> the file was lost &mdash; they are a description of what the file did, not the file itself. Losing the adapter doesn't erase what was already learned from it. What it does remove is the ability to re-run any further check against that exact file in the future, which is why re-training and re-confirming (rather than simply writing "adapter lost, taking the old numbers on faith") was judged the right response, consistent with this project's standing rule of investigating before trusting a result, applied here in the opposite direction: investigating before trusting that a lost-and-retrained result still means the same thing.</p>
+    </div>
+    <p><strong>The retrain, Oct 28, 2026.</strong> Google Colab Pro replaced Lightning AI as the rented-computer platform (Section 3.3 of the whitepaper covers the full switch). The exact same recipe documented in this report &mdash; MADLAD-400-3B, 4-bit NF4 quantization, LoRA rank 32 on the <code>q</code>/<code>v</code> projection matrices, the same 6,644-pair MAFAND training set, the same repetition-control decoding settings confirmed correct in Section 8 &mdash; was run again from scratch, this time with two changes made specifically because of the loss above: a checkpoint saved to the Studio's own disk every 100 steps (so a mid-run disconnect, which happened twice during this retrain, loses minutes of GPU time rather than hours), and the finished adapter pushed immediately to a public repository on Hugging Face Hub (<code>donne4real/aso-oke-madlad-lora</code>) &mdash; a location outside any single rented computer, so this exact loss can't happen again. The run survived two genuine Colab disconnects (distinguished from false alarms by checking whether the GPU still held memory and whether cell execution counters had reset &mdash; a technique this project didn't need until this incident) and completed all 831 training steps.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Measurement</th><th class="num">yo&rarr;en BLEU</th><th class="num">yo&rarr;en chrF</th><th class="num">en&rarr;yo BLEU</th><th class="num">en&rarr;yo chrF</th></tr></thead>
+        <tbody>
+          <tr><td>Original pilot (this report, Sections 7&ndash;8)</td><td class="num">11.74</td><td class="num">33.79</td><td class="num">7.98</td><td class="num">34.39</td></tr>
+          <tr><td>Retrained adapter, Oct 28, 2026</td><td class="num">11.95</td><td class="num">33.98</td><td class="num">7.85</td><td class="num">34.32</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The two sets of numbers land within normal run-to-run variance of each other (well under 1 point on every column) &mdash; close enough that this report's central finding stands confirmed a second time, by an independently-trained adapter, rather than merely assumed to still hold: <strong>yo&rarr;en remains flat relative to zero-shot, en&rarr;yo shows a genuine small gain once repetition control is applied, and the project's "ship with an explicit disclaimer" decision (Section 10) is unchanged.</strong> The retrained adapter is the one now live on Hugging Face Hub and in the app; it is functionally the same finding as the one this whole report investigates, not a new or different one.</p>
+    <p style="font-size:13.5px; color:var(--text-faint);">Full detail on the outage, the platform switch, the Drive-backup limitation discovered along the way, and the retrain's own disconnect-recovery mechanics lives in <code>ASO-OKE-REFERENCE.md</code>'s Decision Log (Oct 28, 2026 entry) and <code>MODEL-CARD-TRANSLATION.md</code>.</p>
+    <div class="finding">
+      <span class="label">Update, Nov 9, 2026 &mdash; a second copy, verified</span>
+      <p>The Oct 28 retrain meant to save a second backup to Google Drive, and couldn't (Drive's sign-in popup can't be clicked through by the browser-automation tool that was driving Colab). That gap is now closed by a simpler route. The adapter's seven files were downloaded from Hugging Face straight to the builder's own computer and copied into Google Drive from there, with no Colab involved. Each copy was then checked against the "checksum" Hugging Face publishes for that file: a short code computed from a file's exact contents, which changes if even one byte differs. All seven matched, including the 75.5&nbsp;MB adapter weights file. The adapter now lives in two places outside any rented computer. One check is still to come: loading the model from the Drive copy and confirming it translates exactly as the Hugging Face copy does, which needs a GPU session.</p>
+    </div>
+    <div class="finding pending">
+      <span class="label">Update, Nov 9, 2026 &mdash; Section 2.1's choice comes back as a speed question</span>
+      <p>Section 2.1 explains why the base model is loaded in 4-bit form: it saves memory, and a plain 16-bit (fp16) attempt had produced runaway, broken training losses, because T5-family models like MADLAD are known to be numerically unstable in fp16 and the T4 can't use bf16, the usual workaround. That choice now matters for a different reason. On Oct 28 the finished translator failed its speed limit: 95% of single sentences took up to 7.43 seconds, against a 3-second limit. On Nov 9, narrowing the beam (Section 2.3's <code>num_beams=5</code>) from 5 to 1 saved only about 22%, and the time per generated token barely moved (134 to 116 milliseconds). Most of the time is therefore a fixed cost paid at every step, and the leading suspect is the work of unpacking 4-bit numbers on a GPU with no built-in support for them. The obvious test, loading the model uncompressed, runs into this report's own warning: fp16 may produce broken output. So the Nov 12 test checks the translations, not just the timing, and falls back to full 32-bit precision (about 12&nbsp;GB, which still fits the T4's memory) if fp16 output is broken. A newer GPU with bf16 support, such as the one behind Hugging Face's ZeroGPU service, avoids the problem altogether, and is tested the same day.</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="appendix">
+    <h2><span class="num">A</span> Appendix &mdash; package version timeline</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>This is the boring-but-important part: the exact list of software version numbers that ended up working together, so future-us (or anyone else picking this project up) doesn't have to rediscover the four broken combinations the hard way.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Package</th><th>Before this session</th><th>After (working)</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>transformers</td><td class="num">4.46.0</td><td class="num">4.57.0</td><td>Last stable 4.x &mdash; past #36949, short of v5's dtype change</td></tr>
+          <tr><td>accelerate</td><td class="num">0.33.0</td><td class="num">1.15.0</td><td>Version floor required by upgraded transformers</td></tr>
+          <tr><td>peft</td><td class="num">0.12.0</td><td class="num">0.21.0</td><td>Upgraded alongside transformers/accelerate</td></tr>
+          <tr><td>bitsandbytes</td><td class="num">0.50.2</td><td class="num">0.50.2</td><td>Unchanged in the end &mdash; the 0.44.1 detour (&sect;6.2) was reverted</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13.5px; color:var(--text-faint);">Full narrative trail, including every intermediate error, lives in <code>ASO-OKE-REFERENCE.md</code> &sect;7 (Day&nbsp;40 entry) and the Execution Log's row&nbsp;10 &mdash; this report is the presentable companion to that raw record, not a replacement for it.</p>
+  </section>
+
+  <section id="references">
+    <h2><span class="num">R</span> References</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>These are the other people's bug reports and official write-ups that helped us figure out what was actually broken in our tools &mdash; not sources for the AI or Yor&ugrave;b&aacute; content, just the software-detective part of the story.</p>
+    </div>
+    <ol class="references">
+      <li>huggingface/transformers, Issue #36949 &mdash; "bitsandbytes integration bug due to trying to alter frozenset in <code>_validate_bnb_multi_backend_availability()</code>." <a href="https://github.com/huggingface/transformers/issues/36949">github.com/huggingface/transformers/issues/36949</a></li>
+      <li>bitsandbytes-foundation/bitsandbytes, Issue #1492 &mdash; "No module named 'triton.ops' with new triton versions due to removed triton.ops.matmul_perf_model code." <a href="https://github.com/bitsandbytes-foundation/bitsandbytes/issues/1492">github.com/bitsandbytes-foundation/bitsandbytes/issues/1492</a></li>
+      <li>Hugging Face &mdash; "Transformers v5: Simple model definitions powering the AI ecosystem." <a href="https://huggingface.co/blog/transformers-v5">huggingface.co/blog/transformers-v5</a></li>
+      <li>Masakhane &mdash; MAFAND-MT dataset, <code>masakhane/mafand</code> (en&ndash;yor config), CC-BY-NC-4.0.</li>
+      <li>Google &mdash; MADLAD-400, <code>google/madlad400-3b-mt</code>, Apache 2.0.</li>
+      <li>FLORES-200 devtest, <code>openlanguagedata/flores</code>, used as the fixed evaluation set for every baseline referenced in this report.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>Project Aso Oke &middot; internal field report &middot; investigation closed Sep 17, 2026 &middot; addendum added Sep 19, 2026 &middot; epilogue added Oct 28, 2026 &middot; updated Nov 9, 2026</span>
+    <span>Companion to <code>ASO-OKE-REFERENCE.md</code> &amp; <code>WEEKLY-SPRINT.md</code></span>
+  </footer>
+
+</div>

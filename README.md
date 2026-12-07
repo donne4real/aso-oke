@@ -45,6 +45,7 @@ aso-oke-app/        main Gradio app (translation, glossary, calls the speech Spa
 speech-space/       speech-to-text Space (Docker, T4 GPU)
 app-tests/          46 tests for both apps (models are mocked; no GPU needed)
 corpus/             English–Yorùbá text corpus v1.0 (Git LFS)
+docs/               the whitepaper and two field reports, in full
 ```
 
 Run the tests (Python 3.11):
@@ -53,6 +54,20 @@ Run the tests (Python 3.11):
 pip install -r requirements-dev.txt
 python -m pytest app-tests -q
 ```
+
+## Documents
+
+The working record, published in full — including the two results that did not work.
+
+| Document | What it is | Written |
+|---|---|---|
+| [Whitepaper](docs/whitepaper.html) | What the project is, how it is built, what has been learned, and the limits it admits to | Nov 23, 2026 |
+| [Field report — "A Score That Broke Its Own Scale"](docs/stt-epoch1-field-report.html) | Why the Whisper fine-tune was thrown away: epoch 1 scored *worse* than not fine-tuning | Sep 22 – Oct 1, 2026 |
+| [Field report — "A Result Too Flat to Trust"](docs/lora-pilot-field-report.html) | Why the translation LoRA adapter was thrown away: it added almost nothing measurable | Sep 16–17, 2026 |
+
+The whitepaper is the Nov 23 snapshot, not today's state: the shipped speech model is Omnilingual ASR (32.0% WER), not the fine-tune, and the shipped translator is NLLB-200 3.3B, not the LoRA adapter. The two field reports are the evidence for both decisions. [`docs/README.md`](docs/README.md) sets out what changed after each document was written.
+
+Personal identifiers — the two people who did the reviewing and translating, and the recruited speakers' ages and home states — were removed before publication, because [`NOTICE.md`](NOTICE.md) promises that personal data is not published here. Every measured number is unchanged.
 
 ## Privacy
 

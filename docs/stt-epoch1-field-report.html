@@ -1,0 +1,531 @@
+<!doctype html>
+<title>A Score That Broke Its Own Scale</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #faf7f2;
+    --bg-raised: #ffffff;
+    --bg-sunken: #f2ece0;
+    --text: #211c16;
+    --text-dim: #5c5546;
+    --text-faint: #8a8171;
+    --border: #e3d9c6;
+    --border-strong: #cfc1a4;
+    --indigo: #2c3a66;
+    --indigo-soft: #e8eaf4;
+    --indigo-soft-border: #c6cbe6;
+    --gold: #9c6c1e;
+    --gold-soft: #f6ecd6;
+    --gold-soft-border: #e3cd9c;
+    --code-bg: #f1ece0;
+    --positive: #2e6e42;
+    --positive-soft: #e6f1e7;
+    --regress: #a1462c;
+    --regress-soft: #f6e6e0;
+    --pending: #9c6c1e;
+    --pending-soft: #f6ecd6;
+    --shadow: 0 1px 2px rgba(40, 30, 10, 0.06), 0 8px 24px -12px rgba(40, 30, 10, 0.12);
+    color-scheme: light;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171310; --bg-raised: #211b14; --bg-sunken: #1c1712;
+      --text: #f1e9d9; --text-dim: #bdb09a; --text-faint: #8c8271;
+      --border: #3c3325; --border-strong: #55492f;
+      --indigo: #93a3dc; --indigo-soft: #232742; --indigo-soft-border: #38406b;
+      --gold: #e3b45c; --gold-soft: #382c15; --gold-soft-border: #5c4720;
+      --code-bg: #1c1712; --positive: #7ecb8c; --positive-soft: #1c2e20;
+      --regress: #e08265; --regress-soft: #33201a; --pending: #e3b45c; --pending-soft: #382c15;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171310; --bg-raised: #211b14; --bg-sunken: #1c1712;
+    --text: #f1e9d9; --text-dim: #bdb09a; --text-faint: #8c8271;
+    --border: #3c3325; --border-strong: #55492f;
+    --indigo: #93a3dc; --indigo-soft: #232742; --indigo-soft-border: #38406b;
+    --gold: #e3b45c; --gold-soft: #382c15; --gold-soft-border: #5c4720;
+    --code-bg: #1c1712; --positive: #7ecb8c; --positive-soft: #1c2e20;
+    --regress: #e08265; --regress-soft: #33201a; --pending: #e3b45c; --pending-soft: #382c15;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px; line-height: 1.65;
+    padding-inline: 20px; padding-block: 48px 96px;
+  }
+  .page { max-width: 720px; margin: 0 auto; }
+  h1, h2, h3, h4 { font-family: 'IBM Plex Serif', Georgia, serif; text-wrap: balance; color: var(--text); }
+  h1 { font-weight: 700; } h2 { font-weight: 600; } h3 { font-weight: 600; }
+  p, li { color: var(--text); }
+  a { color: var(--indigo); text-decoration-color: var(--indigo-soft-border); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--indigo); }
+  code, .mono, .fig-num { font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace; }
+
+  .masthead { padding-block: 6px 28px; border-bottom: 2px solid var(--border-strong); margin-bottom: 36px; }
+  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; }
+  .kicker .sep { color: var(--text-faint); margin: 0 8px; }
+  h1.title { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 10px; }
+  .subtitle { font-size: 17px; color: var(--text-dim); margin: 0 0 20px; max-width: 58ch; }
+  .byline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--text-faint); }
+  .byline strong { color: var(--text-dim); font-weight: 600; }
+  .status-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.03em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-dim); }
+  .chip.pending { background: var(--pending-soft); border-color: var(--gold-soft-border); color: var(--pending); }
+  .chip.confirmed { background: var(--positive-soft); border-color: var(--positive); color: var(--positive); }
+  .chip.dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .panel { background: var(--bg-raised); border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 22px; }
+  .panel > h2 { font-size: 13px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin: 0 0 12px; }
+  .panel p:last-child { margin-bottom: 0; }
+
+  .plain-open { background: var(--gold-soft); border: 1px solid var(--gold-soft-border); border-radius: 8px; padding: 14px 18px; margin: 0 0 22px; }
+  .plain-open .label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold); font-weight: 600; margin-bottom: 7px; display: block; }
+  .plain-open p { font-size: 15.5px; margin: 0; } .plain-open p + p { margin-top: 8px; }
+
+  .toc { background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 10px; padding: 18px 24px; margin-bottom: 40px; }
+  .toc h2 { font-size: 13px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin: 0 0 10px; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; columns: 1; }
+  .toc li { margin-bottom: 6px; font-size: 14.5px; }
+  .toc a { color: var(--text-dim); text-decoration: none; } .toc a:hover { color: var(--indigo); text-decoration: underline; }
+  .toc .n { display: inline-block; width: 1.6em; color: var(--text-faint); font-family: 'IBM Plex Mono', monospace; }
+
+  section { margin-bottom: 44px; scroll-margin-top: 16px; }
+  section > h2 { font-size: 22px; display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--gold-soft-border); margin-bottom: 18px; }
+  section > h2 .num { color: var(--gold); font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 500; }
+  h3 { font-size: 17px; margin: 26px 0 10px; }
+  h3 .num { color: var(--text-faint); font-family: 'IBM Plex Mono', monospace; font-size: 14px; margin-right: 8px; }
+  section > p, section > ul, section > ol { max-width: 68ch; }
+  ul, ol { padding-left: 22px; } li { margin-bottom: 6px; }
+
+  .finding { border-left: 3px solid var(--indigo); background: var(--indigo-soft); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0; }
+  .finding .label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--indigo); font-weight: 600; margin-bottom: 6px; display: block; }
+  .finding p:last-child { margin-bottom: 0; }
+  .finding.pending { border-left-color: var(--gold); background: var(--gold-soft); }
+  .finding.pending .label { color: var(--gold); }
+  .finding.warn { border-left-color: var(--regress); background: var(--regress-soft); }
+  .finding.warn .label { color: var(--regress); }
+
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 480px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: var(--bg-sunken); font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { font-family: 'IBM Plex Mono', monospace; text-align: right; }
+  td.delta-pos { color: var(--positive); font-family: 'IBM Plex Mono', monospace; }
+  td.delta-neg { color: var(--regress); font-family: 'IBM Plex Mono', monospace; }
+  td.pending-cell { color: var(--pending); font-family: 'IBM Plex Mono', monospace; font-style: italic; }
+
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; margin: 14px 0 22px; }
+  code { font-size: 0.92em; } p code, li code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }
+
+  /* ---------- Transcript sample (analogous to the LoRA report's .xlate) ---------- */
+  .sample { border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 14px 0; background: var(--bg-raised); }
+  .sample .row { display: flex; gap: 10px; padding: 3px 0; font-size: 13.5px; }
+  .sample .tag { flex: 0 0 44px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-faint); padding-top: 2px; }
+  .sample .val { flex: 1; word-break: break-word; }
+  .sample .ref .tag { color: var(--text-faint); }
+  .sample .pred .tag { color: var(--indigo); }
+  .sample .verdict { margin-top: 8px; font-size: 12.5px; font-family: 'IBM Plex Mono', monospace; }
+  .sample .verdict.improve { color: var(--positive); }
+  .sample .verdict.regress { color: var(--regress); }
+
+  .stepper { margin: 20px 0 26px; }
+  .step { position: relative; padding: 4px 0 22px 34px; border-left: 2px solid var(--border-strong); margin-left: 11px; }
+  .step:last-child { border-left-color: transparent; padding-bottom: 2px; }
+  .step::before {
+    content: attr(data-n); position: absolute; left: -13px; top: 0; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--regress-soft); border: 2px solid var(--regress); color: var(--regress);
+    font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step.resolved::before { background: var(--positive-soft); border-color: var(--positive); color: var(--positive); }
+  .step h4 { margin: 0 0 4px; font-size: 15.5px; }
+  .step p { margin: 0; font-size: 14.5px; color: var(--text-dim); }
+  .step .err { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--regress); background: var(--regress-soft); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+
+  sup.ref a { font-size: 11px; text-decoration: none; color: var(--gold); font-weight: 600; }
+  .references { font-size: 13.5px; color: var(--text-dim); }
+  .references li { margin-bottom: 8px; }
+
+  hr.rule { border: none; border-top: 1px solid var(--border); margin: 44px 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-faint); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 520px) {
+    body { font-size: 15px; } h1.title { font-size: 26px; }
+    .step { padding-left: 28px; margin-left: 9px; }
+  }
+</style>
+
+<div class="page">
+
+  <div class="masthead">
+    <p class="kicker">Project Aso Oke <span class="sep">·</span> Field Report <span class="sep">·</span> Week 6, Days 43&ndash;48 &mdash; Sep 22&ndash;23, 2026 <span class="sep">·</span> Epilogue: Week 7, Sep 27&ndash;Oct 1</p>
+    <h1 class="title">A Score That Broke Its Own Scale</h1>
+    <p class="subtitle">The first epoch of fine-tuning Whisper on Yor&ugrave;b&aacute; scored worse than not fine-tuning at all &mdash; a result that turned out to be impossible to take at face value, and wrong for a very specific, fixable reason.</p>
+    <div class="byline">
+      <span><strong>Investigators:</strong> Leye Ajibola, with Claude (Sonnet&nbsp;5)</span>
+      <span><strong>Subject:</strong> Whisper large-v3 &times; LoRA, epoch 1, Yor&ugrave;b&aacute; speech</span>
+      <span><strong>Compute:</strong> 1&times;T4, Lightning AI Studio (~15GB host RAM tier)</span>
+    </div>
+    <div class="status-row">
+      <span class="chip confirmed dot">Investigation complete</span>
+      <span class="chip">Epoch 1 trained: Sep 23</span>
+      <span class="chip confirmed dot">Root cause confirmed</span>
+      <span class="chip confirmed dot">Decision: continue to Week 7</span>
+      <span class="chip pending dot">Final gate Oct 1: this model does not ship (61.4%)</span>
+      <span class="chip confirmed dot">Next model: Omnilingual ASR 32.0% on test, 27.7% on unseen local speakers, speed passed Oct 12; ships as-is</span>
+      <span class="chip confirmed dot">Women's voices measured Oct 23: 32.8%</span>
+      <span class="chip">Updated Nov 9 &middot; app launch Dec 13</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Abstract</h2>
+    <p>Project Aso Oke is a solo-built, budget-capped ($400) speech-to-text and translation tool for Yor&ugrave;b&aacute;. Its zero-shot speech-recognition baseline (OpenAI's Whisper large-v3) scored a severe 92.6% word error rate (WER &mdash; the standard measure of how many words a transcript gets wrong) on Yor&ugrave;b&aacute; speech, motivating a planned low-rank adaptation (LoRA) fine-tune with a pre-committed gate: at least a 3-percentage-point WER improvement after one training epoch, or abort and ship the un-tuned model. Before that gate could even be evaluated, three separate, unrelated software-setup bugs had to be found and fixed just to get training running at all &mdash; none involving the data or the model choice, all missing plumbing any from-scratch LoRA fine-tune of this particular model needs. Training then completed cleanly, but the first evaluation scored <strong>121.9% WER &mdash; worse than not fine-tuning at all</strong>, and worse than a percentage scale should even seem to allow. Rather than log that number, we investigated, using the same manual-inspection method a previous field report in this project established. The cause was a single, specific setting: the model's language was left to auto-detect at inference time, and for a fine-tune specialized to one language only, that guess occasionally landed on the wrong language for an entire sentence &mdash; badly wrong, in aggregate, though the model's actual Yor&ugrave;b&aacute; output was mostly sound. Forcing the language explicitly, with no retraining required, produced a true epoch-1 score of <strong>83.6% WER &mdash; a genuine 9.0-point improvement</strong> over the base model, clearing the pre-committed gate with real margin. The project continues into Week 7's remaining training epochs on the strength of this confirmed, not merely hoped-for, result.</p>
+    <p><strong>Epilogue (added Oct 1, 2026):</strong> Week 7 trained the same model for up to 8 epochs. The error rate kept falling, but each extra epoch helped less than the one before, and it levelled off at <strong>61.4% WER</strong>. That's still 11.4 points short of the 50% line the final gate set as the minimum for shipping speech recognition at all. The gate ran on Oct 1 and, as written, ruled that <strong>this model does not ship</strong>. Speech recognition hasn't been abandoned: the next step is to test a different base model (Meta's Omnilingual ASR) against the same rule. The final scoring also found that FLEURS's Yor&ugrave;b&aacute; test recordings are all male voices, so how well the model handles women's voices has never been measured. Section 11 covers all of this.</p>
+  </div>
+
+  <div class="panel" style="background: var(--gold-soft); border-color: var(--gold-soft-border);">
+    <h2 style="color: var(--gold);">How to read this report</h2>
+    <p style="font-size: 15px; margin-bottom: 0;">Every section opens with a short box like this one, in plain language, using no assumed knowledge of AI or computing. Read only the boxes, top to bottom, for the whole story. Read everything, and the same story repeats immediately after in full technical detail &mdash; one document, two speeds.</p>
+  </div>
+
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><span class="n">1</span><a href="#background">Background: the STT fine-tune gate</a></li>
+      <li><span class="n">2</span><a href="#setup">Three bugs before training could even start</a></li>
+      <li><span class="n">3</span><a href="#result1">The first result: 121.9% WER</a></li>
+      <li><span class="n">4</span><a href="#redflag">Why a WER over 100% is always a red flag</a></li>
+      <li><span class="n">5</span><a href="#diagnostic">Diagnostic: reading five transcripts by hand</a></li>
+      <li><span class="n">6</span><a href="#rootcause">Root cause: language auto-detection</a></li>
+      <li><span class="n">7</span><a href="#fix">The fix, and the real result: 83.6% WER</a></li>
+      <li><span class="n">8</span><a href="#decision">Decision: continue to Week 7</a></li>
+      <li><span class="n">9</span><a href="#discussion">Discussion &mdash; what this case teaches</a></li>
+      <li><span class="n">10</span><a href="#status">Current status &amp; next steps</a></li>
+      <li><span class="n">11</span><a href="#epilogue">Epilogue &mdash; Week 7: eight epochs, the final gate, and what's next</a></li>
+      <li><span class="n">A</span><a href="#appendix">Appendix &mdash; the four fixes, in one table</a></li>
+      <li><span class="n">R</span><a href="#references">References</a></li>
+    </ol>
+  </div>
+
+  <section id="background">
+    <h2><span class="num">1</span> Background: the STT fine-tune gate</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>An AI model called Whisper listens to speech and writes down what it hears. Out of the box, it's very bad at Yor&ugrave;b&aacute; &mdash; it gets over 90% of words wrong. This project's plan was to give it a short, focused study session using real Yor&ugrave;b&aacute; recordings, then check whether that studying actually helped, using a rule written down in advance so nobody could move the goalposts afterward.</p>
+    </div>
+    <p>Week 1 of this project measured Whisper large-v3's zero-shot (no Yor&ugrave;b&aacute;-specific training at all) performance on the FLEURS Yor&ugrave;b&aacute; test set: <strong>92.6% word error rate</strong>. WER counts how many words a transcript gets wrong &mdash; inserted, deleted, or substituted &mdash; as a share of the words actually spoken; 0% is a perfect transcript. A score this high is close to unusable as a product feature.</p>
+    <p>Week 6's plan was a <strong>LoRA</strong> fine-tune &mdash; Low-Rank Adaptation, a technique that adds a small, separate set of new trainable values ("an adapter") alongside the frozen original model, rather than re-training all 1.5 billion of the model's own internal values from scratch. This is what makes fine-tuning a multi-billion-parameter model possible at all on a single rented GPU with limited memory. The pre-committed gate, set before any training ran: after one training pass over the data (an "epoch"), WER must improve by at least 3 percentage points over the 92.6% base, or the fine-tune is abandoned and the un-tuned model ships instead. No burning further GPU time chasing a signal that already failed.</p>
+  </section>
+
+  <section id="setup">
+    <h2><span class="num">2</span> Three bugs before training could even start</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Before the AI could study anything, three separate pieces of setup turned out to be missing or wrong &mdash; none about the Yor&ugrave;b&aacute; data itself, all about plumbing that any first-time setup like this needs. Each one stopped training cold with an error message; each was found, understood, and fixed in turn.</p>
+    </div>
+    <p>This was the project's first from-scratch LoRA fine-tune of a <em>speech</em> model (the earlier translation LoRA pilot, documented in a companion report, fine-tuned a <em>text</em> model, which has different plumbing needs). Three setup gaps surfaced in sequence, each only visible once the previous one was fixed:</p>
+    <div class="stepper">
+      <div class="step resolved">
+        <h4>2.1 &middot; No instructions for handling sentences of different lengths</h4>
+        <p>Training software groups examples into small batches and processes them together, which requires every example in a batch to be the same size. Audio clips are already a fixed size once converted to a spectrogram (a picture-like representation of sound), but the target Yor&ugrave;b&aacute; sentences are not &mdash; a short sentence tokenizes to 53 word-pieces, a slightly longer one to 54. With no instructions for handling that mismatch (a "data collator," in the field's terminology), the software crashed trying to force different-length lists into one fixed-size block.</p>
+        <span class="err">ValueError: expected sequence of length 53 ... got 54</span>
+        <p style="margin-top:6px;">Fixed by adding the standard instructions for this exact situation: pad every sentence in a batch up to the length of its longest member, and mark the padding as "ignore this" so it doesn't count toward what the model is graded on.</p>
+      </div>
+      <div class="step resolved">
+        <h4>2.2 &middot; A setting built for the wrong kind of model</h4>
+        <p>The fine-tuning library offers a convenience setting meant for models that translate or summarize <em>text</em> (feeding in written words, "input IDs," and getting written words back). Whisper doesn't work that way &mdash; its input is a sound spectrogram, not a list of words to read. Turning on the text-model convenience setting made the library force a "list of words to read" argument into a function that doesn't accept one at all.</p>
+        <span class="err">TypeError: WhisperForConditionalGeneration.forward() got an unexpected keyword argument 'input_ids'</span>
+        <p style="margin-top:6px;">Fixed by leaving that setting off entirely for a speech model &mdash; the documented, correct configuration for fine-tuning Whisper specifically, as opposed to a text-to-text model.</p>
+      </div>
+      <div class="step resolved">
+        <h4>2.3 &middot; A memory-saving trick that broke the "how did I do" signal</h4>
+        <p>Training a model this large needs a memory-saving trick called <strong>gradient checkpointing</strong>: instead of remembering every intermediate step of its own thinking (which would need more memory than the rented GPU has), it recomputes those steps on demand when it's time to learn from a mistake. Combined with LoRA &mdash; where almost the entire model is deliberately frozen and only a tiny added adapter is allowed to change &mdash; this memory trick had nothing "live" to attach its recomputation to, so the model couldn't figure out what to adjust after a mistake at all.</p>
+        <span class="err">RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn</span>
+        <p style="margin-top:6px;">Fixed with one line, <code>model.enable_input_require_grads()</code>, a documented, one-time step required specifically when combining LoRA with this memory-saving trick.</p>
+      </div>
+    </div>
+    <div class="finding">
+      <span class="label">A fourth, unrelated obstacle: the rented computer's own memory</span>
+      <p>Separately from the three bugs above, simply <em>preparing</em> the training data (converting 2,339 audio clips into the format Whisper expects) repeatedly crashed the whole computing session outright, with no error message at all &mdash; just "the program has stopped responding, restarting." This traced to the rented machine's limited working memory (about 15GB, all of it, not just graphics memory) being exhausted by an internal library default that tried to hold too much in memory at once during two specific steps (one converting the data, one double-checking it). Both were fixed by asking the library to work through the data in smaller pieces at a time. Full detail is in this report's Appendix and in the project's own technical reference, since this is a reusable fix for anyone running similar work on a similarly modest rented machine.</p>
+    </div>
+  </section>
+
+  <section id="result1">
+    <h2><span class="num">3</span> The first result: 121.9% WER</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>With all three setup bugs fixed, training finally ran start to finish with no errors. Then we checked the score &mdash; and it was worse than not studying at all. Worse, in fact, than a normal percentage scale should even allow.</p>
+    </div>
+    <p>Training completed cleanly: 144 of 144 planned steps, training loss falling from an initial value to 1.78, validation loss to 1.66 &mdash; both look like a model that is, in fact, learning something. The first WER evaluation against the FLEURS Yor&ugrave;b&aacute; test set, using the exact same scoring method (normalize Yor&ugrave;b&aacute; text on both sides, then compare) as the original Week 1 baseline, returned:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Measurement</th><th class="num">WER</th></tr></thead>
+        <tbody>
+          <tr><td>Base Whisper large-v3 (Week 1, no fine-tune)</td><td class="num">92.6%</td></tr>
+          <tr><td>Fine-tuned, epoch 1, first attempt</td><td class="num delta-neg">121.9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Applying the pre-committed gate mechanically to this number would mean: abandon the fine-tune, ship the un-tuned model, and log a fine-tune that actively made things worse. That was not logged. It was investigated first.</p>
+  </section>
+
+  <section id="redflag">
+    <h2><span class="num">4</span> Why a WER over 100% is always a red flag</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>You might expect a "percentage wrong" score to top out at 100% &mdash; every single word wrong, the worst possible case. It doesn't. One severely broken sentence, where the model writes far too many extra or nonsense words, can make the total look worse than "everything wrong" would even suggest. Seeing a number like that is a sign to go check the actual output, not to shrug and write it down.</p>
+    </div>
+    <p>WER is computed across an entire test set at once &mdash; total word errors divided by total words actually spoken &mdash; not averaged sentence by sentence. Word errors come in three kinds: a wrong word substituted for the right one, a word deleted, or a word inserted that was never spoken at all. Insertions have no upper bound: a model that spirals into unrelated, repeated, or hallucinated output on even one clip can add far more error-words than that one clip's actual reference contains, dragging the whole corpus-wide fraction past 100%. This is a known, if underappreciated, property of the metric &mdash; a score that high or that surprising is a signal to inspect the actual predictions, not a verdict on its own.</p>
+  </section>
+
+  <section id="diagnostic">
+    <h2><span class="num">5</span> Diagnostic: reading five transcripts by hand</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Instead of trusting the one big scary number, we pulled up five actual examples &mdash; what the AI heard, what it wrote down, and what was really said &mdash; and read them ourselves. That's the same method this project used once before, on a different AI model, when a result looked too strange to trust.</p>
+    </div>
+    <p>Five predicted-vs-reference pairs were sampled and read manually, the same method this project's earlier translation LoRA field report established (see References). The result was not "the model is bad at Yor&ugrave;b&aacute;" &mdash; it was two specific, catastrophic outliers sitting alongside otherwise-reasonable output:</p>
+    <div class="sample">
+      <div class="row ref"><span class="tag">REF</span><span class="val">&agrave;w&#7885;n &egrave;y&agrave;n ti m&#7885;&#768; n&iacute;pa &agrave;w&#7885;n kemika pepe b&iacute; w&uacute;r&agrave; f&agrave;d&aacute;k&agrave; &agrave;ti k&#7885;&#769;pa &agrave;tij&#7885;&#769;&hellip;</span></div>
+      <div class="row pred"><span class="tag">PRED</span><span class="val">&ldquo;I want to thank you for your support. I hope you will continue to support us.&rdquo;</span></div>
+      <div class="verdict regress">&#9660; complete language hallucination &mdash; unrelated English, not a transcription attempt at all</div>
+    </div>
+    <div class="sample">
+      <div class="row ref"><span class="tag">REF</span><span class="val">awon ewe lo n se eemi ti awon omo eyan maa n mi sinu won si ma n gba eemi&hellip;</span></div>
+      <div class="row pred"><span class="tag">PRED</span><span class="val">&#3486;&#3521;&#3512;&#3496;&#3532; &#3517;&#3512;&#3532; &#3517;&#3512;&#3532; &#3517;&#3512;&#3532; &#3517;&#3512;&#3532; &#7779;&#7865; &#7909;&#3512;&#3532; ti &#7779;&#7865; &#3517;&#3512;&#3532; &#3517;&#3512;&#3532; &#3517;&#3512;&#3532;&hellip;</span></div>
+      <div class="verdict regress">&#9660; garbled output in an unrelated script (Sinhala characters, repeated), not Yor&ugrave;b&aacute; at all</div>
+    </div>
+    <div class="finding">
+      <span class="label">What the other three samples looked like</span>
+      <p>The remaining 3 of 5 sampled predictions were reasonable, recognizable phonetic Yor&ugrave;b&aacute; &mdash; not perfect, but clearly an attempt at the actual language spoken, with many words matching the reference closely once minor spelling/spacing differences are accounted for. This is the pattern that made the aggregate 121.9% number suspicious in the first place: most of what the diagnostic looked at did not look like a badly broken model.</p>
+    </div>
+  </section>
+
+  <section id="rootcause">
+    <h2><span class="num">6</span> Root cause: language auto-detection</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Whisper is built to handle dozens of languages, and by default it tries to guess which one it's hearing before it writes anything down &mdash; a helpful trick for a general-purpose tool, but a liability for a version of the model that's only ever going to hear one language. Every so often, it guessed wrong, and when it did, the result wasn't "close but wrong" &mdash; it was a whole sentence in the wrong language, or no real language at all.</p>
+    </div>
+    <p>Whisper's own configuration includes a setting, <code>forced_decoder_ids</code>, that can pin the model to a specific language and task ("transcribe," as opposed to "translate to English," which Whisper can also do). This project's original zero-shot baseline setup had deliberately left this unset (<code>None</code>) to measure Whisper's true out-of-the-box behavior, including its own language guess. That same unset configuration carried forward, unexamined, into the fine-tuned model's evaluation code.</p>
+    <p>A LoRA adapter trained on roughly 2,300 Yor&ugrave;b&aacute;-only examples for a single epoch has not learned enough to make Whisper's general-purpose, 99-language auto-detection reliably land on Yor&ugrave;b&aacute; for every input. On most clips it did. On a few, it didn't &mdash; landing on English boilerplate in one case, and something that isn't really any language's transcript (a repeated-token collapse rendered in Sinhala script) in another. Because WER has no ceiling on insertion errors (Section 4), those few clips were enough to overwhelm the otherwise-reasonable majority in the final number.</p>
+  </section>
+
+  <section id="fix">
+    <h2><span class="num">7</span> The fix, and the real result: 83.6% WER</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>The fix took one line: tell the model, explicitly, "this is Yor&ugrave;b&aacute;, just write down what you hear" &mdash; instead of leaving it to guess. No retraining needed. Re-scoring with that one change told a completely different story.</p>
+    </div>
+    <pre><code>trainer.predict(eval_dataset, language='yoruba', task='transcribe')</code></pre>
+    <p>No retraining was required &mdash; the already-trained adapter was simply re-evaluated with the language and task forced explicitly instead of left to auto-detect. The corpus-wide result:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Measurement</th><th class="num">WER</th><th>vs. base</th></tr></thead>
+        <tbody>
+          <tr><td>Base Whisper large-v3 (Week 1, no fine-tune)</td><td class="num">92.6%</td><td>&mdash;</td></tr>
+          <tr><td>Fine-tuned, epoch 1, language auto-detect (first attempt)</td><td class="num delta-neg">121.9%</td><td class="delta-neg">&minus;29.3 points</td></tr>
+          <tr><td>Fine-tuned, epoch 1, language forced (corrected)</td><td class="num delta-pos">83.6%</td><td class="delta-pos">+9.0 points</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The same two catastrophic samples from Section 5 were re-inspected after the fix. Both became normal, recognizable Yor&ugrave;b&aacute; transcriptions &mdash; the English hallucination and the Sinhala-script garble were both specific symptoms of the language-guessing failure, not signs of a badly-trained model.</p>
+    <div class="finding pending">
+      <span class="label">One smaller issue remained, not blocking</span>
+      <p>One of the five re-inspected samples ended in a short repeated-token tail (the same syllable, repeated roughly a dozen times) &mdash; a smaller-scale version of a decoding-time failure this project's earlier translation LoRA investigation also documented, where an undertrained model can get "stuck" restating itself instead of stopping. It didn't change today's pass/fail outcome, but adding light repetition control (the same kind of fix used in that earlier case) before Week 7's final evaluation should clean this up further.</p>
+    </div>
+  </section>
+
+  <section id="decision">
+    <h2><span class="num">8</span> Decision: continue to Week 7</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>The rule set in advance said: at least 3 points of improvement, or stop here. The real, verified result cleared that bar by three times the required margin &mdash; so the project moves forward into more training, on the strength of a number we now trust, not just one that happened to look good.</p>
+    </div>
+    <p>The pre-committed Day 48 gate required a WER improvement of at least 3 percentage points over the 92.6% base after epoch 1. The verified result &mdash; 83.6%, a <strong>+9.0 point</strong> improvement &mdash; clears that gate with real margin, not a marginal pass. <strong>Decision: continue to Week 7's remaining training epochs (2&ndash;3).</strong> This was decided and logged two days ahead of the original Sep 25 schedule, once the result had been investigated and confirmed rather than assumed.</p>
+  </section>
+
+  <section id="discussion">
+    <h2><span class="num">9</span> Discussion &mdash; what this case teaches</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Two lessons carry beyond this one afternoon: a shockingly bad score is sometimes a measurement bug wearing a model-quality costume, and the fastest way to tell the difference is still just reading a handful of real examples yourself &mdash; not a fancier statistic.</p>
+    </div>
+    <h3><span class="num">9.1</span>An impossible-looking number is informative, not just alarming</h3>
+    <p>121.9% WER could not have been a genuine "the model got a bit worse" result &mdash; the number itself carried a clue that something else was going on. Treating a surprising metric as a diagnostic prompt, not a final verdict, is what turned a would-be false "abort" decision into a confirmed, evidence-backed "continue."</p>
+    <h3><span class="num">9.2</span>The same rigor, reapplied</h3>
+    <p>This project's earlier translation-model field report ("A Result Too Flat to Trust," see References) established manually reading a handful of real outputs as the standard response to a suspicious automated score, before it gets written into a permanent decision. Applying that same method here, on a completely different model and a completely different kind of failure, is what actually found the bug &mdash; the method transfers even when the specific problem doesn't.</p>
+    <h3><span class="num">9.3</span>A default setting carried forward unexamined</h3>
+    <p>Leaving language auto-detection on was the right choice for a zero-shot baseline (it measures the model's true out-of-the-box behavior) and the wrong default to inherit unchanged for a single-language fine-tune. The setting itself never changed between those two uses &mdash; only the assumption about what it was safe to leave unset did.</p>
+  </section>
+
+  <section id="status">
+    <h2><span class="num">10</span> Current status &amp; next steps</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>Everything below is finished. (Updated Oct 1, 2026. What happened after epoch 1 is in Section 11.)</p>
+    </div>
+    <ul>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Epoch 1 trained cleanly: 144/144 steps, training loss 1.78, validation loss 1.66.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Suspicious 121.9% WER investigated via manual sample inspection, root cause identified (language auto-detection), fixed with no retraining required.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Confirmed result: 83.6% WER, +9.0 points over base &mdash; clears the pre-committed &ge;3-point gate.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>All fixes (data collator, LoRA configuration, gradient-checkpointing setting, RAM-constrained data-prep workaround, forced-language evaluation) written back into the project's reusable technical reference, so Week 7 doesn't rediscover any of them.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Fix the Hugging Face access token used to back up training checkpoints online. <em>Update, Sep 25, 2026:</em> a new token with upload permission is in place and verified. The catch: an old read-only token was also stored in the Studio&rsquo;s settings and quietly took priority over the new login until it was replaced. The epoch-1 checkpoint was confirmed safe on the Studio&rsquo;s disk, and Week 7 will resume from that local copy (which also keeps the training state), backing it up online first.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Add light repetition control to the evaluation step before Week 7&#39;s final scoring. <em>Update, Sep 25, 2026:</em> built into the Week 7 evaluation code, which tests each checkpoint with and without it and keeps whichever does better on a separate validation set, so the final score isn&rsquo;t tuned on the same data it&rsquo;s reported on. <em>Update, Oct 1:</em> it helped at almost every checkpoint, and the winning configuration used it.</li>
+      <li><span class="chip confirmed dot" style="margin-right:8px;">Done</span>Week 7 training (up to 8 epochs), final evaluation, subgroup table, and the final three-path gate. See Section 11.</li>
+    </ul>
+  </section>
+
+  <section id="epilogue">
+    <h2><span class="num">11</span> Epilogue &mdash; Week 7: eight epochs, the final gate, and what's next</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>After the good epoch-1 news, the model kept studying for up to eight rounds in total. Each round helped, but less than the one before, a bit like a student whose test scores climb fast at first and then flatten out. It ended at 61.4% of words wrong. That's a big improvement on the 92.6% it started at, but the rule written before training said anything worse than 50% wrong is not good enough to offer people at all. So this version of the speech feature does not ship. The project keeps going by trying a different, newer starting model rather than more of the same studying.</p>
+    </div>
+
+    <h3><span class="num">11.1</span>More epochs: real gains, then diminishing returns</h3>
+    <p>Epochs 2&ndash;3 were trained on Sep 27, resuming from the epoch-1 checkpoint saved on the Studio's disk. (A <em>checkpoint</em> is a saved snapshot of the model partway through training.) The scores were promising enough that training was extended twice on Sep 28, first to 6 epochs and then to 8. Each time, the evaluation method fixed in advance on Sep 25 was used:</p>
+    <ul>
+      <li><strong>Choose on validation.</strong> Every saved checkpoint is scored, with and without repetition control, on FLEURS's <em>validation</em> recordings. Validation is a practice set kept separate from both the training data and the final test.</li>
+      <li><strong>Report on test, once.</strong> Only the single best combination is then scored on the FLEURS <em>test</em> set, the same recordings behind the 92.6% and 83.6% figures. Choosing on one set and reporting on another stops the final number being flattered by picking whichever result happened to look best on the test itself.</li>
+      <li><strong>Sanity check.</strong> Each run also re-scores the epoch-1 checkpoint on the test set. It reproduced 83.6% exactly every time, which shows the measuring setup itself hadn't drifted.</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Training so far</th><th>Best checkpoint (validation)</th><th class="num">Test WER</th><th class="num">Gain per added epoch</th></tr></thead>
+        <tbody>
+          <tr><td>Base Whisper, no training</td><td>&mdash;</td><td class="num">92.6%</td><td class="num">&mdash;</td></tr>
+          <tr><td>1 epoch (Sep 23)</td><td>checkpoint-144</td><td class="num">83.6%</td><td class="num delta-pos">9.0 pts</td></tr>
+          <tr><td>3 epochs (Sep 27)</td><td>checkpoint-432 + repetition control</td><td class="num">69.5%</td><td class="num delta-pos">~7.1 pts</td></tr>
+          <tr><td>6 epochs (Sep 28)</td><td>checkpoint-864 + repetition control</td><td class="num">62.8%</td><td class="num delta-pos">~2.2 pts</td></tr>
+          <tr><td>8 epochs (Sep 28)</td><td>checkpoint-1152 + repetition control</td><td class="num">61.4%</td><td class="num">~0.7 pts</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The last column is the key one: each extra epoch bought less than the one before. By epoch 8, <em>validation loss</em> had essentially stopped falling (it improved by only 0.0065 between epochs 7 and 8). Validation loss is the model's error on practice data it isn't trained on; when it stops falling, more training mostly memorises the training data rather than improving on new speech. Closing the remaining 11.4 points this way would have needed far more epochs than the curve supported, so more training on FLEURS alone was judged an exhausted lever.</p>
+
+    <h3><span class="num">11.2</span>The gate was held for new data, then run on Oct 1</h3>
+    <p>Rather than lock in the result on Sep 28, the gate was deliberately held to its scheduled date, because one lever remained: human-corrected transcripts of the project's own recorded speakers. The first transcript reviewer never responded. A second reviewer corrected the first batch on Oct 1, which covered exactly the 6 clips from the two speakers held back from everything (SPK02 and SPK16).</p>
+    <div class="finding warn">
+      <span class="label">A smaller catch along the way: a file that would have mis-scored without any warning</span>
+      <p>The corrected-transcripts file had three invisible problems. An unseen marker character at the very start of the file (a "byte-order mark", added by some text editors) hid the first clip's label. Empty placeholder entries for a future batch repeated another clip's label, which overwrote that clip's real text with nothing. And two notes reading "(not clear)" would have been scored as if they were spoken words. As written, the scoring code would have quietly scored only 4 of the 6 clips. A cleaned copy was made and the reading code was changed to stop with an error on duplicate or empty entries. It's the same lesson as Section 9.2: look at the real inputs before trusting the output.</p>
+    </div>
+    <p>The full evaluation was re-run on Oct 1 and reproduced the Sep 28 numbers exactly. Then the gate was applied as written:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gate path (checked in order)</th><th>Condition</th><th>Met?</th></tr></thead>
+        <tbody>
+          <tr><td>1. Ship full speech recognition</td><td>WER &le; 35% and &ge; 5 points better than base</td><td class="num">No</td></tr>
+          <tr><td>2. Do not ship speech recognition</td><td>WER &gt; 50%, or &lt; 3 points better than base</td><td class="num delta-neg">Yes: 61.4%</td></tr>
+          <tr><td>3. Ship as beta with a warning</td><td>Anything else</td><td class="num">&mdash;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Decision (Oct 1, 2026): this model, Whisper large-v3 with a LoRA adapter trained on FLEURS only, does not ship.</strong> The 50% line was not moved, and no friendlier metric was substituted. The 60.0% score with punctuation ignored was recorded for information but not used for the gate. That discipline is what makes the project's earlier pass decisions believable too.</p>
+
+    <h3><span class="num">11.3</span>Two findings for whoever builds the next version</h3>
+    <div class="finding">
+      <span class="label">The model did as well on unseen local speakers as on FLEURS</span>
+      <p>On the 6 held-out clips from SPK02 and SPK16, the model scored <strong>61.4%</strong>, matching its FLEURS result. The two are separate calculations (0.6140 and 0.6142 before rounding), and the individual clips ranged from 43.6% to 82.0%, so the match is a coincidence, which was checked before it was recorded. It still tells us something useful: the model did no worse on two older men it never heard in training, recorded on ordinary equipment, than on the studio-quality benchmark. The conversational greetings script was hardest for both men (about 82%), mostly because of word-splitting errors such as writing <em>Ekaaroma</em> for <em>&#7865; kaar&#7885; ma</em>. That's six clips from two people, far too few to generalise from, so it's reported as a description rather than a conclusion.</p>
+    </div>
+    <div class="finding pending">
+      <span class="label">Women's voices have never been tested</span>
+      <p>FLEURS's Yor&ugrave;b&aacute; <em>validation</em> and <em>test</em> recordings are 100% male voices (378 of 378 and 831 of 831), while its <em>training</em> recordings are 61% female. Every score in this report therefore comes from men's voices only, including the project's own two held-out speakers. This was confirmed in the raw data, so the project's processing didn't cause it. It's an important gap for a tool meant for everyone. The fix is already within reach: the project's 18 other recorded speakers, 13 of them women, were never used for training (training used FLEURS only), so their clips are valid unseen test material once their transcripts are corrected.</p>
+    </div>
+
+    <h3><span class="num">11.4</span>What's next for speech recognition</h3>
+    <p>The gate ruled out one model, not the feature. The project's translation work continues on schedule in Week 8. Speech recognition continues as a separate, time-boxed track, re-judged by the same unchanged rule:</p>
+    <ul>
+      <li><strong>Try a different starting model, before any training.</strong> Meta's <em>Omnilingual ASR</em> (released November 2025) is reported to beat Whisper large-v3 on most benchmarks, especially for lower-resource languages. Its licence is Apache-2.0, which allows commercial use. Meta's older MMS model was ruled out despite being good at Yor&ugrave;b&aacute; tone marks, because its licence (CC-BY-NC) forbids commercial use. That's the same reason the project dropped the NLLB translation model in August.</li>
+      <li><strong>Then more, and more varied, training data.</strong> Licence-compatible options include OpenSLR 86 (about 4 hours from 36 male and female speakers, CC-BY-SA) and Mozilla Common Voice's Yor&ugrave;b&aacute; recordings (public domain, if taken from Mozilla's official release). &Igrave;r&ograve;y&igrave;nSpeech looked promising, but checking its official release showed only its <em>text</em> is openly licensed: the 42 hours of audio are free for non-commercial use only, with a commercial licence costing over &euro;11,000, so it's out. The largest source, NaijaVoices (about 600 hours of Yor&ugrave;b&aacute;), is non-commercial unless a waiver costing at least $5,000 is bought, which is more than ten times the project's whole budget. A request for individual-developer terms is being sent, but the plan doesn't depend on it.</li>
+      <li><strong>Any new candidate faces the same rule.</strong> A pass would be logged as a new decision. It wouldn't rewrite this one.</li>
+    </ul>
+    <div class="finding">
+      <span class="label">Update, Oct 1 (night): the first alternative is far ahead</span>
+      <p>On the same 367 FLEURS validation clips, with no Yor&ugrave;b&aacute; training at all, Omnilingual ASR scored <strong>36.5% WER</strong> (fast CTC version) and <strong>35.0%</strong> (slower language-model version), against <strong>63.0%</strong> for this report's fine-tuned Whisper. The language-model version won under the pre-registered rule and went to its single test-set run. Because Meta trained on FLEURS, a memorisation check was run first: on 100 training clips it had definitely seen, it still scored 31.4%, so having seen a clip is worth at most about 5 points. In other words, after eight epochs of fine-tuning, the Whisper route was beaten by a different starting model used as-is. That's the strongest argument for the "change the model, not the effort" conclusion in Section 11.1. The test result and the holdout check on the project's own speakers decide whether speech recognition returns to v1.</p>
+    </div>
+    <div class="finding">
+      <span class="label">Update, Oct 2 and Oct 6: the test result and the own-speaker check</span>
+      <p>The language-model version's single run on the 817 FLEURS test clips scored <strong>32.0% WER</strong> (31.2% with punctuation ignored), against 61.4% for this report's fine-tuned Whisper on the same recordings, again with no Yor&ugrave;b&aacute; training. That meets the gate's full-ship path (WER &le;35% and at least 5 points better than base), logged as a new decision that doesn't rewrite this report's "do not ship" for Whisper. The own-speaker check, delayed from Oct 2 to Oct 6 by an outage at the rented computer service, then passed. On the 6 clips from the two held-out speakers (the only recordings certain to be unseen by any model), the language-model version got <strong>27.7%</strong> of words wrong and the CTC version 30.2%, against <strong>61.4%</strong> for this report's fine-tuned Whisper on the same clips. So the 32.0% isn't explained by Meta having trained on FLEURS. It's a sanity check, not a precise score: 6 clips, 285 words, two older men, with single clips ranging from 8.8% to 58.1%. A speed check remains: the language-model version takes about 4.7 seconds per clip on a T4, with the faster CTC version as the agreed fallback.</p>
+    </div>
+    <div class="finding pending">
+      <span class="label">Update, Oct 10: speed check moved up, and the first women's voices are close</span>
+      <p><strong>The speed check now runs on Oct 11</strong>, instead of only being measured in the live app in November. The reason is timing: more training for the speech model starts on Oct 13, and it should be the right model that gets trained. The rule: 95 out of 100 recordings must be transcribed in under 10 seconds on the T4. If the more accurate language-model version misses that, the faster CTC version (30.2% on the held-out speakers) becomes the model that gets the extra training.</p>
+      <p><strong>Women's voices (Section 11.3):</strong> the transcript reviewer returned her next batch of corrections on Oct 9, covering the project's other recorded speakers, 13 of whom are women. Once the file has been checked for the kinds of hidden problems found in the first batch (Section 11.2), those clips can give the first measurement of how the speech model handles women's voices.</p>
+      <p><strong>For context, the translation side:</strong> the project's translation model comparison finished the same week. The project's own fine-tuned MADLAD-400 3B beat two larger Google models, but it's still well short of its quality bar (see the whitepaper, Section 6.4). So speech recognition, ruled out on Oct 1 in this report, is now the stronger of the app's two features.</p>
+    </div>
+    <div class="finding">
+      <span class="label">Update, Oct 12: the speed check passed, and the model ships as it is</span>
+      <p><strong>Speed:</strong> measured one recording at a time, the way a user would wait, on 50 randomly chosen test recordings with the model already loaded and one untimed warm-up first. <strong>95 out of 100 recordings came back as text within 4.12 seconds</strong> (a typical one in 2.55 seconds), against the 10-second limit. The slowest were the longest recordings, about 0.15 seconds of waiting per second of speech, so the timing reflects real work. The CTC fallback isn't needed. One echo of Section 5's memory problems: loading the model inside the notebook crashed it, while running it as a separate program worked.</p>
+      <p><strong>No further training:</strong> the extra training planned for Oct 13 was dropped. This model has about 2.3 billion internal settings, and training needs roughly 16 bytes of GPU memory for each (the setting, its correction and two running averages), about 36 GB, against the T4's 15 GB. It already clears the full-ship bar, and the public training recordings were already part of Meta's training data, so the expected gain didn't justify renting a bigger computer. It ships as it is.</p>
+      <p><strong>Women's voices:</strong> the reviewer's batch was checked on Oct 12. It had the same kinds of hidden problems as the first batch (Section 11.2): an invisible character at the start, one recording's text repeated three times, "(not clear)" notes and a consistent misspelling. All were fixed in a cleaned copy, which covers all 39 recordings by the 13 women. The first measurement on women's voices is scheduled for Oct 15.</p>
+    </div>
+    <div class="finding">
+      <span class="label">Update, Oct 23: the first measurement on women's voices</span>
+      <p>The gap flagged in Section 11.3 has now been measured. On the 39 corrected recordings from the project's 13 women speakers, the shipping model (Omnilingual ASR, language-model version, no Yor&ugrave;b&aacute; training) got <strong>32.8%</strong> of words wrong. On the project's other men (leaving out the two held-out speakers, who were already reported above), it got <strong>29.6%</strong>. So women's voices come out about 3 points worse: a real but small gap, and both groups stay on the right side of the 35% full-ship line. (The measurement was planned for Oct 15 and moved to Oct 23 because the rented computer service went down; see the next box.)</p>
+      <p>One pattern matched the held-out men exactly: the conversational greetings script was the hardest for everyone, at about <strong>55%</strong> for women and men alike. Greetings like <em>&#7865; kaar&#7885; ma</em> are short, run together when spoken, and are often written as one word by the model. That points at the greetings themselves, not at whose voice is speaking, and it's the clearest target if the speech model is ever improved.</p>
+      <p>As before, this is a description, not a final verdict: 13 speakers, 3 recordings each, recorded on ordinary phones.</p>
+    </div>
+    <div class="finding pending">
+      <span class="label">Update, Nov 9: where things stand</span>
+      <p><strong>Speech recognition is unchanged and ships as it is.</strong> Nothing about the speech model has changed since Oct 23. It goes into the app, which launches on <strong>Dec 13, 2026</strong>.</p>
+      <p><strong>The rented computer changed.</strong> The Lightning AI Studio used for all the training in this report stopped being usable on Oct 15. Work since then has run on Google Colab and Kaggle, which offer the same kind of T4 graphics card, so the speed numbers above still apply.</p>
+      <p><strong>The open problem is on the translation side, not here.</strong> Translation passed its quality checks but failed its speed check (95 out of 100 Yor&ugrave;b&aacute;-to-English sentences must come back within 3 seconds; it took 7.43 seconds). A Nov 9 test showed that making the model consider fewer candidate sentences doesn't fix it, and the next test is on Nov 12. Details are in the whitepaper, Section 6.5. Speech recognition, ruled out for Whisper on Oct 1 in this report, remains the stronger of the app's two features.</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="appendix">
+    <h2><span class="num">A</span> Appendix &mdash; the four fixes, in one table</h2>
+    <div class="plain-open">
+      <span class="label">In plain terms</span>
+      <p>A quick-reference summary of everything that had to be fixed today, for anyone who wants the short version without reading the full narrative above.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Problem</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td style="white-space:normal;">Kernel crashes with no error, preparing training data</td><td style="white-space:normal;">Rented machine's ~15GB total memory exhausted by default library settings during two data-processing steps</td><td style="white-space:normal;">Process in smaller chunks (<code>writer_batch_size=50</code>); replace one memory-heavy operation (<code>.filter()</code>) with a lighter equivalent</td></tr>
+          <tr><td style="white-space:normal;">Crash on sentences of different lengths</td><td style="white-space:normal;">No instructions for handling variable-length text in a batch</td><td style="white-space:normal;">Add the standard padding instructions for this model type</td></tr>
+          <tr><td style="white-space:normal;">Crash calling the model itself</td><td style="white-space:normal;">A text-model convenience setting doesn't apply to a speech model</td><td style="white-space:normal;">Leave that setting off for Whisper specifically</td></tr>
+          <tr><td style="white-space:normal;">Crash learning from a mistake</td><td style="white-space:normal;">A memory-saving trick had nothing "live" to hook into once the base model was frozen</td><td style="white-space:normal;"><code>model.enable_input_require_grads()</code></td></tr>
+          <tr><td style="white-space:normal;">Impossible-looking 121.9% WER</td><td style="white-space:normal;">Language left to auto-detect at evaluation time</td><td style="white-space:normal;">Force <code>language='yoruba', task='transcribe'</code> explicitly</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13.5px; color:var(--text-faint);">Full technical detail, including the exact error messages and the reasoning behind each fix, lives in <code>ASO-OKE-REFERENCE.md</code>'s Error Handling table and Decision Log &mdash; this report is the presentable companion to that raw record, not a replacement for it.</p>
+  </section>
+
+  <section id="references">
+    <h2><span class="num">R</span> References</h2>
+    <ol class="references">
+      <li>OpenAI &mdash; Whisper, <code>whisper-large-v3</code>, MIT license. Used here as the fine-tuning base.</li>
+      <li>Google &mdash; FLEURS, <code>google/fleurs</code> (<code>yo_ng</code>), CC-BY-4.0. The fixed test set every WER number in this report is measured against.</li>
+      <li>"A Result Too Flat to Trust" &mdash; this project's earlier field report, establishing the manual-inspection-before-trusting-a-metric method reapplied here for a different model and a different failure mode.</li>
+      <li><em>Project Aso Oke</em> whitepaper &mdash; full project context, motivation, and prior results.</li>
+      <li>Meta &mdash; Omnilingual ASR (arXiv 2511.09690; <code>github.com/facebookresearch/omnilingual-asr</code>), Apache-2.0. The next candidate base model (Section 11.4).</li>
+      <li>Meta &mdash; MMS, <code>facebook/mms-1b-all</code>, CC-BY-NC-4.0. Excluded on licence grounds.</li>
+      <li>OpenSLR 86, Yor&ugrave;b&aacute; speech corpus (Google), CC-BY-SA-4.0; &Igrave;r&ograve;y&igrave;nSpeech (arXiv 2307.16071): text CC-BY-4.0, audio via ELRA (S0492), non-commercial only, so excluded; NaijaVoices (arXiv 2505.20564), CC-BY-NC-SA-4.0 with a paid commercial waiver. Candidate training data (Section 11.4).</li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>Project Aso Oke &middot; internal field report &middot; investigation closed Sep 23, 2026 &middot; Week 7 epilogue and final gate added Oct 1, 2026, Omnilingual test result Oct 2, 2026, own-speaker check Oct 6, 2026, speed-check timing and women's-voices update Oct 10, 2026, speed check passed and no-retrain decision Oct 12, 2026, women's-voices result Oct 23 and status note Nov 9, 2026</span>
+    <span>Companion to <code>ASO-OKE-REFERENCE.md</code>, <code>WEEKLY-SPRINT.md</code> &amp; <code>ASO-OKE-WHITEPAPER.html</code></span>
+  </footer>
+
+</div>
