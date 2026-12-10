@@ -58,9 +58,22 @@ All on the project's own **100-sentence test set** (40 Yorùbá→English, 60 En
 | about 2 minutes | Speech service waking from sleep (the app's message says about 3) | 3 runs, one evening, rough timing | Dec 5, 2026 |
 | 2–3 translations a day | What a visitor who is not signed in gets before the free GPU limit (Hugging Face's ZeroGPU quota) | 2 runs | Dec 2, 2026 |
 
-## Pending: native-speaker check of the launch version
+## Native-speaker check of the launch version (Dec 2026)
 
-Volunteers fill in a form: rate 15 app translations from 1 (wrong meaning) to 5 (natural and correct), and type what they hear in the same 10 clips as the Google test, so people, this model and Google can be compared on the same audio. Rules set before reading any answers: at least 8 finished forms before publishing; a person's answer is dropped for any clip they or a relative recorded; both tone views reported, tone marks ignored first, because the reference transcripts are themselves missing some tone marks. **Results will be added here when at least 8 forms are in.** The scoring script stays private because it handles names.
+**9 Yorùbá speakers** (volunteers, finished forms only) rated **15 translations** from the live app, from 1 (wrong meaning) to 5 (natural and correct).
+
+| Direction | Ratings | Mean (1–5) | Rated 4–5 (good or better) | Rated 1–2 |
+|---|---|---|---|---|
+| English → Yorùbá | 10 sentences × 9 | 4.29 | 80% | 1% |
+| Yorùbá → English | 5 sentences × 9 | 4.22 | 78% | 2% |
+
+**Weakest sentences:** #8 "I forgot my phone at home, so I could not call you." (3 of 9 rated it 4–5), #13 "Ṣé o lọ sọjà ni àna?" (3 of 9), then #5 and #7 (5 of 9 each). These are rated lowest, and the reasons people gave go to the next review.
+
+**Rules set before reading any answers:** at least 8 finished forms before publishing; both tone views reported if the typing task were scored.
+
+**Limits:** 15 sentences only. The raters are people the project owner knows, some of them relatives; most received a small thank-you payment after finishing. Both may make ratings kinder. The raters did not see Google's translations, so this says nothing about Aso Oke against Google (on that, see the blind read above: **Google is better at translation**). A direction, not a verdict.
+
+**Typing task: no score reported.** The form also asked people to type what they hear in 10 recordings. All 10 are the same proverb read by different speakers, so most people typed it once and used the same text for every recording, and most typed without the dots under ẹ/ọ/ṣ. That measures knowing the proverb, not listening, so we do not report a human listening score or a people-vs-model comparison. This is a change from the plan, which was to score it; the change was made after seeing the answers, and it is stated here for that reason. The answers did confirm the proverb's wording. A better listening test (different sentences per recording) is planned. The speech-vs-Google numbers above do not use this task and are unchanged.
 
 ## Corrections
 
